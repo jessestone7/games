@@ -7,6 +7,7 @@
 html,body{margin:0;height:100%;background:#bfe0fb;color:#1d3557;font-family:-apple-system,Helvetica,Arial,sans-serif}
 body{display:flex;align-items:center;justify-content:center}
 canvas{max-width:100%;max-height:100%;display:block}
+#levelMenu{position:fixed;top:4px;left:50%;transform:translateX(-50%);z-index:4;font-size:14px;padding:2px 4px;opacity:.9}   /* TEMPORARY test menu: delete with the levelMenu code */
 #nameBox{position:fixed;left:0;right:0;top:7%;display:flex;justify-content:center;z-index:5;touch-action:auto}
 #nameBox[hidden]{display:none}
 #nameBox .card{background:#fffdf6;border:2px solid #3d4650;border-radius:14px;padding:14px 18px 16px;width:min(300px,84vw);text-align:center;box-shadow:0 4px 18px rgba(0,0,0,.25)}
@@ -16,13 +17,10 @@ canvas{max-width:100%;max-height:100%;display:block}
 html,body{touch-action:none;overscroll-behavior:none;-webkit-user-select:none;user-select:none}
 </style></head><body>
 <canvas id="c" width="760" height="680"></canvas>
+<select id="levelMenu" title="TEMPORARY test menu: jump to any level"></select>
 <div id="nameBox" hidden><div class="card"><div class="big">New high score!</div><div id="nameScore"></div>
 <input id="nameInput" maxlength="12" autocomplete="off" autocapitalize="words" spellcheck="false" enterkeyhint="done" placeholder="Type your name">
 <button id="nameOk">OK</button></div></div>
-
-<script data-goatcounter="https://jessestone.goatcounter.com/count"
-        async src="//gc.zgo.at/count.js"></script>
-
 <script>
 /* =====================================================================================
    LamBert: a Q*bert-style arcade game with an original twist, all in this one HTML file.
@@ -49,7 +47,7 @@ html,body{touch-action:none;overscroll-behavior:none;-webkit-user-select:none;us
 
    2. THE BOARD (the twist)
    ------------------------
-   - Start with a full N x N x N cube (N = 6; change the constant N and everything adapts), viewed from a
+   - Start with a full N x N x N cube (N = 6 normally, 8 on special level 21: N is set per level by setBoardSize(); everything adapts), viewed from a
      corner so it looks like a hexagon. Remove cubes with a random walk (gen): pick a random grid cell;
      if it holds a cube and nothing sits in front of it (toward the viewer) remove it ('only a fully
      visible cube may be removed'); if it is empty and fully supported from below and from both back sides
@@ -82,7 +80,11 @@ html,body{touch-action:none;overscroll-behavior:none;-webkit-user-select:none;us
    ----------------
    1. Controls: keys Q (up-left), E (up-right), Z (down-left), C (down-right), or the arrow keys rotated
       45 degrees (left = up-left, up = up-right, down = down-left, right = down-right); on a touch screen a
-      diagonal swipe anywhere; tap or press Space to restart after Game over; the M key or the speaker button (bottom right) mutes sound. (We decided against on-screen arrow buttons
+      diagonal swipe anywhere; tap or press Space to restart after Game over; the M key or the speaker button mutes sound; the P or Escape key or the pause button pauses and resumes
+      (see 'Pausing' in section 7b). Both buttons are small round buttons side by side in the LOWER LEFT corner (pause on the left; right-handed
+      players are unlikely to bump them while swiping), and they react only to a tap, never to a swipe. They were tried at the bottom right (hit by accident while
+      swiping), then at the top (in the way of balloons, and odd looking).
+      (We decided against on-screen arrow buttons
       and against tapping a column: swipes keep the risk of falling, which is part of the fun.)
    2. LamBert may hop UP at most 1 level (a higher hop is blocked: he makes a little hop in place so the player
       sees he tried), or stay level, or go DOWN any amount. Hopping to an empty column or off the structure: he falls and loses a life.
@@ -105,7 +107,7 @@ html,body{touch-action:none;overscroll-behavior:none;-webkit-user-select:none;us
 
    5. MONSTERS (all hop one column at a time, only onto columns that have cubes)
    -----------------------------------------------------------------------------
-   - Spawning: the first ball 3 s after a level starts, then every 4 s (SPAWN_EVERY), if fewer than 3 monsters are on the board, a ball drops straight down
+   - Spawning: the first ball 3 s after a level starts, then every 4 s (SPAWN_EVERY; both times are multiplied by 'speed', see section 14), if fewer than 3 monsters are on the board, a ball drops straight down
      from the top of the screen onto a column next to the rear-most one (never onto it, so a LamBert who
      stands still there is safe). Red ball: hops randomly toward the viewer and falls off the bottom.
      Costume ball (Wolfy in disguise): same, but when it reaches a column with no way on it sits and shakes
@@ -113,7 +115,7 @@ html,body{touch-action:none;overscroll-behavior:none;-webkit-user-select:none;us
    - The chance that a spawn is a costume ball is 20% + 20% for every red ball since the last costume, so
      at most 4 reds in a row (the owner disliked long waits; a flat probability caused them).
    - Wolfy chases LamBert along a shortest route (breadth-first search) obeying the same hop-up limit as
-     LamBert (WOLFY_MAX_UP = 1; the owner may later allow 2). If LamBert cannot be reached he wanders around
+     LamBert (WOLFY_MAX_UP = 1; Super Wolfy on level 13 can hop up 2). If LamBert cannot be reached he wanders around
      looking frustrated. A Wolfy is 'stranded' when he cannot get to the column LamBert is on (if he can reach
      the rear-most column he can always reach LamBert). He re-decides before every hop: while stranded, after
      (columns he is confined to + 7) more hops he jumps to his doom, so he can never block the grass for good;
@@ -139,30 +141,51 @@ html,body{touch-action:none;overscroll-behavior:none;-webkit-user-select:none;us
    -------------------------------------------------------------------
    LamBert: hop 0.2 + rest 0.2 (one key press during the rest is remembered). Balls: hop 0.25 + rest 0.35.
    Wolfy: hop 0.25 + rest 0.25. Original-style feel: LamBert only slightly faster than the monsters.
+   These are the LEVEL 1 values: every later level multiplies them by 'speed' (0.99 per level, see section 14).
 
    7b. SOUND
    ---------
    The owner prefers simple synthesized bleeps and bloops, like 1980s video games, so MOST sounds are made in code
    with the Web Audio API: a soft tick for each hop (there is deliberately NO sound for eating grass), a very quiet
    bounce for the balls (many balls bounce at once, so it is also limited to one every 90 ms), a soft pop for the
-   balloon (the owner found the first one too harsh and loud), a yelp when Wolfy falls, a bleat ('baa') when a monster catches LamBert, a little bonk when he tries to hop too
+   balloon (the owner found the first one too harsh and loud), a howl when Wolfy falls (a recording, see below), a bleat ('baa') when a monster catches LamBert, a little bonk when he tries to hop too
    high, a chime for an extra life and a jingle for a cleared level. No music.
    VOLUMES: the synthesized sounds all go through tone() and noiseBurst(), which multiply their volume by SOUND_BOOST
-   (2.5; the owner found them too quiet next to the recorded bleat). The bleat (BLEAT_VOLUME) and growl (GROWL_VOLUME)
-   are the owner's chosen levels: the growl is 'perfect', so leave both alone when changing SOUND_BOOST.
-   RECORDED CLIPS: only TWO sounds are real recordings, because the owner wanted them to sound natural:
-   'bleat' (LamBert falls off the cube structure; BLEAT_VOLUME) and 'growl' (Wolfy growls while the costume shakes,
-   starting GROWL_LEAD seconds before it pops so the growl ends as it bursts; GROWL_VOLUME). The owner tried a
-   recorded howl and a recorded chomp and did not like them, so they were removed: do not add them back. There is
-   no howl at all now (the growl is the only sound as the costume bursts), and no sound for eating grass.
+   (2.5; the owner found them too quiet next to the recorded bleat). The recorded clips (BLEAT_VOLUME, GROWL_VOLUME, HOWL_VOLUME)
+   are separate from SOUND_BOOST: the bleat and growl are the owner's chosen levels, so leave them alone when changing it.
+   RECORDED CLIPS: only THREE sounds are real recordings, because the owner wanted them to sound natural:
+   'bleat' (LamBert falls off the cube structure; BLEAT_VOLUME), 'growl' (Wolfy growls while the costume shakes,
+   starting GROWL_LEAD seconds before it pops so the growl ends as it bursts; GROWL_VOLUME) and 'howl' (Wolfy howls as
+   he falls to his doom; HOWL_VOLUME; sound('yelp') plays it, the old synthesized yelp being the fallback). The owner
+   earlier tried a different recorded howl (for the costume bursting) and a recorded chomp and did not like them, so
+   those were removed: do not add them back. Nothing plays as the costume bursts except the end of the growl, and
+   there is no sound for eating grass.
    A clip is an mp3 stored as base64 text inside the SOUND_CLIPS block at the very bottom of the file (a second
    <script> tag), so the game stays ONE file that works from GitHub Pages or by double-click. loadClips() decodes
-   them when sound is first unlocked; playClip(name, vol) plays one; the bleat falls back to the old synthesized
-   falling whistle if its clip is not ready. Clips are small (about 7 KB each); to shrink a clip: ffmpeg -i in.mp3
-   -ac 1 -ar 22050 -b:a 48k out.mp3. Use only CC0 / public-domain clips (the owner has asked about the App Store
-   and ads). To add a clip: base64-encode the mp3, add a key to SOUND_CLIPS, add a VOLUME constant, and use
-   playClip() in sound().
-   A speaker button (bottom right; the M key too) mutes and unmutes, and the choice is remembered. Sound starts ON
+   them when sound is first unlocked; playClip(name, vol) plays one; the bleat and the howl fall back to the old
+   synthesized sounds (falling whistle, yelp) if their clip is not ready. Clips are small (7 to 14 KB each); to shrink a clip: ffmpeg -i in.mp3
+   -ac 1 -ar 22050 -b:a 48k out.mp3. Use only clips whose license allows commercial use inside a game (CC0, or
+   Pixabay's content license, see below), because the owner has asked about the App Store and ads: always check the
+   license on the clip's own page. To add a clip: base64-encode the mp3, add a key to SOUND_CLIPS, add a VOLUME
+   constant, and use playClip() in sound().
+   WHERE THE THREE RECORDINGS COME FROM (all from the free sound effects on Pixabay, https://pixabay.com/sound-effects/):
+     howl  (Wolfy falls):         https://pixabay.com/sound-effects/nature-wolf-howl-140235/
+     growl (costume shaking):     https://pixabay.com/sound-effects/horror-snarls-and-growls-172823/
+     bleat (LamBert falls):       https://pixabay.com/sound-effects/nature-goat-sound-effect-390305/
+   The owner shortened each clip and lowered its sampling rate before it was embedded here.
+   LICENSE: these are free to use, including in a commercial game, with no credit required, and may be modified. Note
+   that Pixabay's license is NOT public domain or CC0 (only items Pixabay published before 9 January 2019 are CC0):
+   it does not allow selling or distributing the clips on their own, as standalone audio. Here each clip is
+   shortened and built into a game, which is not standalone use, but nobody should lift the clips out of this file
+   and redistribute them as audio. Pixabay's terms can change, so re-read the license (https://pixabay.com/service/license/)
+   before publishing the game anywhere. A credit such as "by [contributor] via Pixabay" is optional.
+   PAUSING: the P or Escape key, or the pause button (two bars; it becomes a play triangle while paused), pauses. update() simply stops
+   being called (see the frame loop), so every timer, hop, enemy and balloon freezes; draw() keeps running and fades the screen with
+   'Paused'. Tapping or clicking anywhere, or P, Escape or Space, resumes. The game also pauses by itself when the page is hidden (another
+   tab, another app) or the window loses focus, but never during Game over or while a name is being typed. The variable is 'paused'; the
+   older 'pause' is something else: a short built-in pause for messages such as Level clear!. (For CrazyGames, call the SDK's
+   gameplayStop() and gameplayStart() when the game pauses and resumes.)
+   A speaker button (lower left corner, right of the pause button; the M key too) mutes and unmutes, and the choice is remembered. Sound starts ON
    on a computer and OFF on a touch device (people play in public). Browsers only allow sound after the first key
    press or touch, and an iPhone's silent switch may mute it.
 
@@ -193,26 +216,27 @@ html,body{touch-action:none;overscroll-behavior:none;-webkit-user-select:none;us
    balloons, meadow). Do not reuse Q*bert's names (Coily, Slick, Sam, Ugg, Wrongway), designs or sounds.
    If this is ever published (the owner has asked about the App Store and ads) get an IP lawyer's opinion
    first, and check the name LamBert is not too close to Q*bert.
+   The three recorded sounds come from Pixabay under its content license (not public domain): see section 7b.
 
    10. HOW THE CODE IS ORGANIZED (roughly top to bottom)
    -----------------------------------------------------
    Constants (N, timings, colors) -> canvas size and projection P() -> gen() board generator -> solvable() ->
-   place/newLevel -> move() (input) -> addScore() (points and extra lives), high scores (loadScores, qualifies, endGame, submitName), landed(), die(), update() (game logic,
+   place/newLevel (with setBoardSize, specialFor) -> move() (input) -> addScore() (points and extra lives), high scores (loadScores, qualifies, endGame, submitName), landed(), die(), update() (game logic,
    one call per frame) -> monsters (spawn, decide, chase, reachableFrom, doomedHop, hopTo, updateEnemies,
    checkSwap) -> balloons and the ride (makeBalloons, startRide, updateRide, ridePos) -> sound (sound, tone,
-   noiseBurst, loadClips, playClip, toggleSound, drawSpeaker) -> keyboard and touch handlers -> drawing (drawSky, drawCubes (with tufts), drawScoreTable,
+   noiseBurst, loadClips, playClip, toggleSound, drawSpeaker, togglePause, drawPauseButton, drawPausedOverlay) -> keyboard and touch handlers -> drawing (drawSky, drawCubes (with tufts), drawScoreTable,
    drawPlayer = LamBert, drawWolfy, drawCostume, drawRedBall, drawBalloon, drawPops, drawLogo, drawLives, draw)
    -> the frame loop. (Function declarations are hoisted, so the order in the file is only roughly this.)
    Main state: c, h, seen (eaten patches), pi/pj (LamBert's column), hop, fall, ride, bump, rest, queued, facing,
    enemies (kinds 'red', 'costume', 'wolfy'), balloons, pops, cracks, levelSeed, score, lives, level, dying,
-   pause, over, highScores, entering, lastRank, overT, audio. Characters are drawn from the point where their feet touch a column top. Naming: LamBert's
+   pause, paused, over, highScores, entering, lastRank, overT, speed, special, jumped, levelClock, eatenAt, N, A, audio. Characters are drawn from the point where their feet touch a column top. Naming: LamBert's
    constants start LAMBERT_, Wolfy's WOLFY_, the balloons' BALLOON_; a 'costume' is the woolly ball that becomes Wolfy.
 
    11. IDEAS NOT DONE YET
    ----------------------
    Sound effects are done (see 7b) but the author of the code has never heard them: expect to tune volumes.
-   Still open: difficulty that grows with the level (faster or more monsters), more variety in the higher levels (new
-   enemies, new looks; the owner is considering it), and tuning after more play-testing. Worth re-checking after
+   Difficulty that grows with the level (1% faster per level) and variety in the higher levels (special levels) are
+   now being built: see section 14. Still open: tuning after more play-testing. Worth re-checking after
    any change: how the screen fits on an iPhone held upright, that balloons are not hidden by cubes on odd
    shapes, and that every level can still be finished. Visual polish is done in small steps and the owner
    reviews each step before the next.
@@ -236,22 +260,109 @@ html,body{touch-action:none;overscroll-behavior:none;-webkit-user-select:none;us
      original game's snake is Coily: never use that name. Wolfy's disguise is the 'costume' ball.
    - Decisions the owner has already made and does not want reopened without a good reason: swipes (no arrow
      buttons, no tap-on-column), balloons (no baskets, no flying discs), N = 6, a chubby black-faced LamBert,
-     a lean scary Wolfy, no background music.
+     a lean scary Wolfy, no background music. (N = 6 stays the normal size; only the special level 21 uses N = 8.)
+
+   14. LEVELS: THE SPEED RAMP AND THE SPECIAL LEVELS
+   -------------------------------------------------
+   Why: the owner wants players to have a reason to keep playing and to survive (there is no quarter to lose), and to be curious what
+   the higher levels hold. He has played to about level 60; typical games last 10 to 30 levels, sometimes 50 or 60.
+   SPEED RAMP (built): each level takes 0.99 times as long as the previous one (SPEED_STEP; 1% faster: the owner found 2% too much; a
+   Tetris-like creep, barely noticeable at first). newLevel() sets 'speed' = max(MIN_SPEED, 0.99^(level-1)); MIN_SPEED is 0.35, reached
+   around level 105, so a hop never gets shorter than a few frames. 'speed' multiplies: LamBert's hop and his rest after landing (and his
+   little bump hop), the balls' and Wolfy's hops and rests, the time between balls dropping (SPAWN_EVERY and FIRST_SPAWN: otherwise the
+   balls would clear the steps faster than new ones arrive and the board would empty out), and the balloon ride (which gets faster,
+   not longer). It does NOT change: sounds, the costume's shaking (1.5 s) and the wool-pop animation, the pause after a death, or falling.
+   SPECIAL LEVELS (the framework is built, the features are not): the Fibonacci numbers from 3: 3, 5, 8, 13, 21, 34, 55, 89, 144,
+   233, ... (SPECIAL_LEVELS). The game never says so anywhere: clever players should notice the pattern. Each special level has a
+   different feature, subtle at first (3, 5) and increasingly weird, hard or interesting later. The owner wants them SUBTLE: no
+   title, banner or other announcement on screen (if that does not work, more attention can be drawn later). The names below are
+   internal (SPECIALS) and are never shown to the player; newLevel() sets 'special' to the name (or 'unassigned' for a special level that
+   has no feature yet, or null on an ordinary level). Levels between the specials are ordinary (only the speed ramp applies).
+   If ideas run out, features can be COMBINED (the owner's example: N = 8 together with night mode).
+   The features (the owner's design). BUILT so far: 3, 5, 8, 13, 21 and 34 (marked BUILT below); the others are planned only:
+     3   blackBalls (BUILT): the red balls are glossy black (purple was rejected because it is the colour of Coily's egg in the original game;
+         green would hide in the grass; blue would blend with the sky). They behave exactly like red balls except that whenever a ball
+         is about to hop from a rear-most column on the right or left (a column with i = 0 or j = 0, the edge columns Wolfy can fall from)
+         there is a 20% chance (BALL_FALL_CHANCE) that it hops backward over the back edge instead and falls behind the back wall (see decide()).
+         Also, an ordinary red ball never picks a hop that would make it fall while a safe forward hop exists, but a black ball picks its
+         forward hop (right or left) with equal chance even if that sends it to its doom (so it dies sooner). The black colour is in drawRedBall().
+     5   angryCostume (BUILT): the costume ball (Wolfy in sheep's clothing) hops and rests 50% faster (ANGRY_SPEED, via enemySpeed()), shakes
+         the whole way down the steps (ANGRY_SHAKE; harder at the bottom as before) and growls every 1.7 s (ANGRY_GROWL_EVERY) on the way down,
+         as well as the usual growl just before it pops. At the bottom Wolfy pops out as usual. (The owner accepts that the shaking no longer
+         warns the player that it is about to pop.)
+     8   regrow (BUILT): eaten grass grows back in steps, in the order it was eaten. A patch eaten at time t (levelClock) sprouts a little
+         at t + 10 s (a few short green blades, a khaki-green top), grows more at t + 20 s, and is fully grown again at t + 30 s
+         (REGROW_TIMES, REGROW_LOOK; these are 'level 1 seconds', multiplied by 'speed', so they shorten on later levels in step with the
+         hops). Only fully regrown patches must be eaten again (+25 points each time) for the level to clear: a half-grown patch counts as
+         eaten, and is safe for Wolfy and the balls (they never care about grass). But if LamBert lands on a part-grown patch he eats it
+         too (+25 points) and it goes back to bare: he will eat any grass he finds, grown or not (landed()). A patch does not regrow while LamBert stands on it. A level
+         is cleared when no patch is fully grown at the moment LamBert lands. See eatenAt, growthOf(), regrowGrass(), tufts(..., grow).
+     13  superWolfy (BUILT): when the costume pops, Wolfy goes berserk for TRANSFORM_TIME = 1 s: he stands still, grows from normal size to SUPER_SIZE = 1.7
+         times bigger (drawn from his feet, see wolfySize()) while jerking around at weird, distorted angles (the pose changes every 55 ms: shifted,
+         rotated, skewed and stretched about his middle; his eyes flicker red and yellow), and three growls overlap like a pack (the growl clip played
+         three times at lower and lower pitch and a little later each time: SUPER_GROWLS, playClip(name, vol, rate, delay)). Afterwards he has evil red
+         eyes and can hop up SUPER_WOLFY_MAX_UP = 2 levels instead of 1 (wolfyUp(), used by his chase and wander logic). e.sup marks him.
+         (The owner did not like an earlier version in which he devoured the wool; that was dropped.)
+     21  bigBoard (BUILT): N = 8 instead of 6 (the owner first said 9, then chose 8; he expects it easy to play but time-consuming). newLevel()
+         calls setBoardSize(), which sets N, A (the cube edge, smaller when N is bigger) and WALK_STEPS. The canvas width W does not depend
+         on N, so the screen does not change size; the cubes, LamBert and the monsters are simply drawn smaller (everything is sized from A).
+     34  coins (BUILT): gold coins lie on the grass in plain view (spinning and bobbing, with a small shadow, drawn by drawCoin()). Each patch has a
+         20% chance of one (COIN_CHANCE; not on the patch LamBert starts on), worth 200 points (COIN_POINTS) when he lands on that patch, with a
+         two-note arcade 'ding' ('coin' sound) and a '+200' that floats up (coinTexts). Since he must land on every patch to clear the level, he
+         collects every coin by then unless he dies first, so on this level the coins are mostly a big score bonus (about 6 coins = 1200 points)
+         and a reason to hop confidently: the coins do not tempt him into danger by themselves. Possible change later: make them matter more.
+     55  night: night mode. A dark blue starry sky with a moon, dark bluish grass and rock. LamBert wears pyjamas and a night cap and
+         carries an old-fashioned chamberstick with a lit candle: the candle is the only light, so the nearby grass, rock and monsters
+         are lit in a warm pool around him and the rest of the board is dim. The flame flickers a little on every hop. If LamBert hops
+         over the edge to his doom, the candle goes out halfway down his fall. Wolfy's eyes glow, so he can be spotted in the dark.
+     89  birds: birds fly across the sky and pop the balloons (the owner liked the idea; the details are open: for example, a balloon
+         that a bird pops is gone for the rest of the level, so the player gets few chances to escape; LamBert cannot be dropped while riding).
+     144 wolfPack: no balls at all: every ball is replaced by a wolf-in-costume, and up to 3 Wolfys can be on the board at once (the rule
+         'only one costume ball or Wolfy at a time' is lifted on this level).
+     233 rain: rain with occasional flashes of lightning instead of the cheerful sky; the rain makes the grass grow back very fast, so the
+         player has to scramble (a 'regrow' like level 8, but much faster).
+     377 and later: not decided; combine earlier features (for example bigBoard with night).
+     IDEA FOR A FUTURE SPECIAL LEVEL (the owner's, not assigned to a level number yet): THREE small Wolfys come popping out of the sheep costume (each a bit
+         smaller than a regular Wolfy, so that all three would fit inside it). There are three overlapping growls, like on level 13 but pitched slightly
+         HIGHER than usual instead of lower, because the Wolfys are smaller (playClip(name, vol, rate, delay) with rates above 1). They hop around the board
+         randomly, in different directions, but every hop has a small preference for LamBert's direction, so that they all reach him eventually.
+   Considered and NOT chosen: a board that slowly rotates (a turn around the vertical axis would hide LamBert behind the tall rear
+   stacks; a left-right mirror flip would avoid that but changes the controls, so it is only a maybe); ice patches that make LamBert slide.
+   TEST MENU (temporary): a pull-down at the top centre of the page (the HTML <select id="levelMenu">) jumps straight to any level at any time
+   (levels 1 to 100 and the later Fibonacci levels; a star marks a special level and shows its internal name). A game that used it is not
+   entered in the high scores. DELETE IT before publishing: the <select>, its CSS rule and the code marked TEMPORARY (see the comment
+   above buildLevelMenu).
    ===================================================================================== */
-const N = 6;                       // size of the big cube: change this to try other sizes
-const WALK_STEPS = 100 * N * N * N; // random-walk steps used to build each level
+const NORMAL_N = 6, BIG_N = 8;     // size of the big cube: 6 on most levels, 8 on the special level 'bigBoard'
+let N = NORMAL_N;                  // size of the big cube on THIS level (set by setBoardSize(), called from newLevel())
+let WALK_STEPS = 100 * N * N * N;  // random-walk steps used to build each level
 const LIVES = 3;   // lives at the start, counting the one in play (the other 2 are shown as little lambs)
 
 const cv = document.getElementById('c'), g = cv.getContext('2d');
 const H = cv.height;   // the height is fixed; the width is worked out from it so the cube structure nearly fills the width
-const A = (H - 150) / (2 * N);   // cube edge in pixels
-const W = Math.round(2 * N * 0.866 * A + 24); cv.width = W;   // canvas width = width of the cube structure plus a small margin
+let A = (H - 150) / (2 * N);       // cube edge in pixels (it gets smaller when N is bigger)
+const W = Math.round(0.866 * (H - 150) + 24); cv.width = W;   // canvas width = width of the cube structure plus a small margin. It does NOT depend on N (2 * N * 0.866 * A is the same for every N), so the screen keeps its size when N changes
+function setBoardSize(n) { N = n; WALK_STEPS = 100 * N * N * N; A = (H - 150) / (2 * N); }
 const OX = W / 2, OY = H / 2 + 30;
 // Project grid point (x,y,z) to the screen. The viewer sits at large x, y, z.
 function P(x, y, z) { return [OX + (x - y) * A * 0.866, OY + (x + y) * A * 0.5 - z * A]; }
 
 let c, h, seen, pi, pj, hop = null, fall = null;
 let score = 0, lives = LIVES, level = 1, msg = '', pause = false, over = false;
+// ---- Level progression: the speed ramp and the special levels (see section 14 of the comment at the top) ----
+const SPEED_STEP = 0.99;   // each level takes 0.99 times as long as the one before it (1% faster). It scales the hops of LamBert and the monsters, their pauses after landing, the balloon ride, and how often balls drop. It does NOT scale sounds or the costume animation
+const MIN_SPEED = 0.35;    // 'speed' never goes below this (reached around level 105), so that a hop never gets shorter than a few frames
+let speed = 1;             // how long things take on this level, as a fraction of level 1 (1 = level 1, smaller = faster); set by newLevel()
+// Special levels are the Fibonacci numbers starting at 3: 3, 5, 8, 13, 21, 34, 55, 89, 144, 233, ... The game never says so: players are meant to spot the pattern.
+// Each special level gets its own feature, named here (the names are internal and never shown to the player). A Fibonacci level with no name yet is 'unassigned'.
+const SPECIALS = {3: 'blackBalls', 5: 'angryCostume', 8: 'regrow', 13: 'superWolfy', 21: 'bigBoard', 34: 'coins', 55: 'night', 89: 'birds', 144: 'wolfPack', 233: 'rain'};
+const SPECIAL_LEVELS = new Set();
+for (let a = 3, b = 5; a < 1e6; [a, b] = [b, a + b]) SPECIAL_LEVELS.add(a);
+function specialFor(L) { return SPECIAL_LEVELS.has(L) ? (SPECIALS[L] || 'unassigned') : null; }
+let special = null;        // the special feature of the current level (a name from SPECIALS, or 'unassigned'), or null on an ordinary level; set by newLevel()
+let levelTimer = 0;        // the timer between 'Level clear!' and the next level (cancelled when the test menu jumps to another level)
+let jumped = false;        // true once the test menu has been used in this game; such a game is not entered in the high scores
+let paused = false;   // true while the player has paused the game (P or Escape key, or the pause button). Not the same as 'pause' above, which is a short built-in pause for messages like Level clear!
 
 // c[i][j][k] = 1 if a cube is present. A cube needs its three neighbours toward the
 // back corner (i-1, j-1, k-1) present, or the imaginary floor/walls (index 0).
@@ -307,9 +418,42 @@ const GROWL_LEAD = 1.1;   // the growl clip is about 1.1 s long, so it starts th
 const POP_TIME = 0.45;   // seconds the wool puffs fly when Wolfy's costume comes off
 const BALL_REST = 0.35, WOLFY_REST = 0.25;   // pause after each landing, in seconds
 const STRANDED_EXTRA_HOPS = 7;   // a stranded Wolfy hops (the number of columns he is confined to + this many) more times, then jumps to his doom
-const SPAWN_EVERY = 4;       // seconds between new balls
+const SPAWN_EVERY = 4;       // seconds between new balls on level 1 (later levels multiply it by 'speed', so the balls arrive as fast as they hop and the board does not empty out)
+const FIRST_SPAWN = 3;       // seconds from the start of a level (or of a new life) to the first ball, also multiplied by 'speed'
 const MAX_ENEMIES = 3;
+// Special level 34 ('coins'): gold coins lie on the grass in plain view. Each patch (except the one LamBert starts on) has a COIN_CHANCE chance of one, worth COIN_POINTS
+// when LamBert lands on that patch (which he must do anyway to eat it, so every coin is collected by the time the level is cleared, unless he dies first).
+const COIN_CHANCE = 0.20, COIN_POINTS = 200;
+let coins = null;                      // coins[i][j] = true while a coin lies on that patch (null on every level except 34)
+let coinTexts = [];                    // the '+200' texts that float up when a coin is collected: {x, y, t (0 to 1)}
+// Special level 8 ('regrow'): eaten grass grows back in steps. A patch that was eaten at time t (levelClock) sprouts a little at t + 10 s, grows more at t + 20 s and is fully
+// grown again (and must be eaten again to clear the level) at t + 30 s. The times are 'level 1 seconds': they are multiplied by 'speed', so later levels regrow faster, in step
+// with the faster hops. Patches regrow in the order they were eaten (they all take the same time). Wolfy and the balls never care about grass. A patch cannot regrow under LamBert.
+const REGROW_TIMES = [10, 20, 30];     // seconds after eating: first sprout, more growth, fully grown again
+const REGROW_LOOK = [0.3, 0.65];       // how grown a patch looks (0 = just eaten, 1 = fully grown) after the first and after the second time
+let levelClock = 0;                    // seconds since this level began (it stops while paused, frozen after a hit, and so on)
+let eatenAt = [];                      // eatenAt[i][j] = levelClock when the patch was eaten, or null if it has not been eaten (or has grown back)
+function growthOf(i, j) {              // how grown back an eaten patch looks: 0 = bare, up to REGROW_LOOK[1] (it turns into a fully grown patch, seen = false, at the third time)
+  if (special !== 'regrow' || eatenAt[i][j] === null) return 0;
+  const age = (levelClock - eatenAt[i][j]) / speed;
+  return age < REGROW_TIMES[0] ? 0 : age < REGROW_TIMES[1] ? REGROW_LOOK[0] : REGROW_LOOK[1];
+}
+function regrowGrass() {
+  for (let i = 0; i < N; i++) for (let j = 0; j < N; j++)
+    if (seen[i][j] && eatenAt[i][j] !== null && (levelClock - eatenAt[i][j]) / speed >= REGROW_TIMES[2] && !(i === pi && j === pj)) { seen[i][j] = false; eatenAt[i][j] = null; }
+}
+function mixHex(a, b, t) {             // a colour t of the way from #rrggbb a to #rrggbb b
+  const ch = k => Math.round(parseInt(a.substr(1 + 2 * k, 2), 16) * (1 - t) + parseInt(b.substr(1 + 2 * k, 2), 16) * t);
+  return 'rgb(' + ch(0) + ',' + ch(1) + ',' + ch(2) + ')';
+}
+const ANGRY_SPEED = 1.5, ANGRY_SHAKE = 0.35, ANGRY_GROWL_EVERY = 1.7;   // special level 5 ('angryCostume'): the costume ball hops this much faster; how hard it shakes on the way down (0 = still, 1 = as hard as just before it pops); seconds between its growls
+function enemySpeed(e) { return e.kind === 'costume' && special === 'angryCostume' ? speed / ANGRY_SPEED : speed; }   // multiplies the hop and rest times of this monster
+const BALL_FALL_CHANCE = 0.20;   // special level 3 ('blackBalls'): the chance, each time a ball is about to hop from a rear-most column, that it hops backward over the back edge instead
 const WOLFY_MAX_UP = 1;      // highest hop up that Wolfy can make (LamBert's limit is 1)
+// Special level 13 ('superWolfy'): when the costume pops Wolfy goes berserk and becomes SUPER WOLFY: SUPER_SIZE times bigger, with evil red eyes, and he can hop up SUPER_WOLFY_MAX_UP levels.
+const SUPER_WOLFY_MAX_UP = 2, SUPER_SIZE = 1.7, TRANSFORM_TIME = 1.0;   // TRANSFORM_TIME: seconds Super Wolfy spends going crazy while he grows (he stands still)
+const SUPER_GROWLS = [[1, 0], [0.82, 0.1], [0.66, 0.3]];   // [playback rate, delay in seconds] of the three overlapping growls when Super Wolfy appears
+function wolfyUp() { return special === 'superWolfy' ? SUPER_WOLFY_MAX_UP : WOLFY_MAX_UP; }   // how high Wolfy can hop up on this level
 let enemies = [], spawnT = 3;
 const DIRS = [[1, 0], [-1, 0], [0, 1], [0, -1]], FWD = [[1, 0], [0, 1]];   // FWD = toward the viewer
 
@@ -346,7 +490,7 @@ function chase(e) {
   const first = new Map([[e.i * N + e.j, null]]), q = [[e.i, e.j]];
   for (let n = 0; n < q.length; n++) {
     const [i, j] = q[n];
-    for (const d of DIRS) if (legal(i, j, d[0], d[1], WOLFY_MAX_UP)) {
+    for (const d of DIRS) if (legal(i, j, d[0], d[1], wolfyUp())) {
       const a = i + d[0], b = j + d[1], k = a * N + b;
       if (first.has(k)) continue;
       first.set(k, first.get(i * N + j) || d);
@@ -354,7 +498,7 @@ function chase(e) {
       q.push([a, b]);
     }
   }
-  const opts = DIRS.filter(d => legal(e.i, e.j, d[0], d[1], WOLFY_MAX_UP));   // can't reach him: wander
+  const opts = DIRS.filter(d => legal(e.i, e.j, d[0], d[1], wolfyUp()));   // can't reach him: wander
   return opts.length ? opts[Math.random() * opts.length | 0] : null;
 }
 
@@ -364,7 +508,7 @@ function reachableFrom(i0, j0) {
   const seen = new Set([i0 * N + j0]), q = [[i0, j0]];
   for (let n = 0; n < q.length; n++) {
     const [i, j] = q[n];
-    for (const d of DIRS) if (legal(i, j, d[0], d[1], WOLFY_MAX_UP)) {
+    for (const d of DIRS) if (legal(i, j, d[0], d[1], wolfyUp())) {
       const k = (i + d[0]) * N + j + d[1];
       if (!seen.has(k)) { seen.add(k); q.push([i + d[0], j + d[1]]); }
     }
@@ -398,6 +542,12 @@ function decide(e) {
   } else {
     const opts = FWD.filter(m => legal(e.i, e.j, m[0], m[1], 99));
     d = opts.length ? opts[Math.random() * opts.length | 0] : FWD[Math.random() * 2 | 0];   // no way on: hop off the edge
+    // (so an ordinary red ball never chooses a hop that makes it fall while it has a safe one)
+    if (special === 'blackBalls' && e.kind === 'red') d = FWD[Math.random() * 2 | 0];   // special level 3: a black ball picks right or left equally, even if that means falling to its doom
+    if (special === 'blackBalls' && e.kind === 'red' && (e.i === 0 || e.j === 0) && Math.random() < BALL_FALL_CHANCE) {
+      const back = [[-1, 0], [0, -1]].filter(m => e.i + m[0] < 0 || e.j + m[1] < 0);   // the way(s) off the back edge from this column (the same edge columns Wolfy can fall from)
+      d = back[Math.random() * back.length | 0];   // it hops backward, off the structure, and falls behind the back wall
+    }
   }
   if (d) hopTo(e, d); else e.wait = .3;
 }
@@ -437,7 +587,7 @@ function qualifies(sc) { return sc > 0 && (highScores.length < MAX_SCORES || sc 
 function endGame() {       // called when the last life is lost
   over = true; overT = 1; lastRank = -1;
   highScores = loadScores();   // read again: another tab may have added scores
-  if (qualifies(score)) {
+  if (!jumped && qualifies(score)) {   // (a game that used the test menu never counts)
     entering = true;
     document.getElementById('nameScore').textContent = 'Score ' + score.toLocaleString('en-US');
     try { nameInput.value = localStorage.getItem(NAME_KEY) || ''; } catch (err) { nameInput.value = ''; }
@@ -457,8 +607,35 @@ function submitName() {
 document.getElementById('nameOk').addEventListener('click', submitName);
 highScores = loadScores();
 
+// ---- TEMPORARY test menu: a pull-down at the top of the page that jumps straight to any level (delete before publishing: the HTML <select id="levelMenu">,
+// its CSS rule, and this code: levelMenu, buildLevelMenu, syncLevelMenu, jumpToLevel, plus the three 'levelMenu' checks in the keyboard and touch handlers). ----
+const levelMenu = document.getElementById('levelMenu');
+function buildLevelMenu() {   // levels 1 to 100, the later special levels, and the current level
+  const list = new Set([...Array(100).keys()].map(k => k + 1));
+  for (const L of SPECIAL_LEVELS) if (L <= 1000) list.add(L);
+  list.add(level);
+  levelMenu.innerHTML = '';
+  for (const L of [...list].sort((a, b) => a - b)) {
+    const o = document.createElement('option'); o.value = L;
+    o.textContent = 'Level ' + L + (SPECIAL_LEVELS.has(L) ? '  \u2605 ' + (SPECIALS[L] || 'unassigned') : '');   // a star marks a special level
+    levelMenu.appendChild(o);
+  }
+}
+function syncLevelMenu() {   // show the current level
+  if (![...levelMenu.options].some(o => +o.value === level)) buildLevelMenu();
+  levelMenu.value = level;
+}
+function jumpToLevel(L) {   // keeps the score and lives, except after Game over, which starts a fresh game at that level
+  if (entering) return;
+  clearTimeout(levelTimer); msg = ''; pause = false; paused = false; dying = 0; jumped = true;
+  if (over) { over = false; score = 0; lives = LIVES; nextExtraLife = EXTRA_LIFE_FIRST; noticeT = 0; }
+  level = L; newLevel();
+}
+buildLevelMenu();
+levelMenu.addEventListener('change', () => { unlockAudio(); jumpToLevel(+levelMenu.value); levelMenu.blur(); });   // blur: so the arrow keys play the game instead of changing the menu
+
 function startNewGame() {   // after Game over
-  over = false; score = 0; lives = LIVES; level = 1; nextExtraLife = EXTRA_LIFE_FIRST; noticeT = 0;
+  over = false; score = 0; lives = LIVES; level = 1; nextExtraLife = EXTRA_LIFE_FIRST; noticeT = 0; jumped = false;
   newLevel();
 }
 
@@ -470,7 +647,7 @@ function die() {
 }
 
 function arrived(e) {
-  e.wait = e.kind === 'wolfy' ? WOLFY_REST : BALL_REST;
+  e.wait = (e.kind === 'wolfy' ? WOLFY_REST : BALL_REST) * enemySpeed(e);
   sound(e.kind === 'wolfy' ? 'wolfstep' : 'bounce');   // balls bounce very quietly: there are many of them
   if (e.kind === 'costume' && !FWD.some(m => legal(e.i, e.j, m[0], m[1], 99))) e.hatch = 1.5;   // at the bottom it sits and shakes for 1.5 seconds, then the costume pops off
   if (e.i === pi && e.j === pj && !hop && !fall && !ride) die();
@@ -479,11 +656,12 @@ function arrived(e) {
 function updateEnemies(dt) {
   if (pause || over) return;
   spawnT -= dt;
-  if (spawnT <= 0) { if (enemies.length < MAX_ENEMIES) spawn(); spawnT = SPAWN_EVERY; }
+  if (spawnT <= 0) { if (enemies.length < MAX_ENEMIES) spawn(); spawnT = SPAWN_EVERY * speed; }
   const cur = enemies;
   for (const e of cur) {
     if (cur !== enemies) break;   // LamBert was just hit
     if (e.pop > 0) e.pop -= dt;
+    if (special === 'angryCostume' && e.kind === 'costume' && !e.drop && !(e.hatch > 0) && (e.growlT = (e.growlT === undefined ? .2 : e.growlT) - dt) <= 0) { sound('growl'); e.growlT = ANGRY_GROWL_EVERY; }   // growls again and again on the way down
     if (e.drop) {
       e.drop.v += 3000 * dt; e.drop.y -= e.drop.v * dt;
       if (e.drop.y <= 0) { e.drop = null; arrived(e); }
@@ -491,7 +669,7 @@ function updateEnemies(dt) {
       e.fall.v += 2400 * dt; e.fall.y += e.fall.v * dt;
       if (e.fall.y > H + 60) e.dead = true;
     } else if (e.hp) {
-      e.hp.t += dt / ENEMY_HOP;
+      e.hp.t += dt / (ENEMY_HOP * enemySpeed(e));
       if (e.hp.t >= 1) {
         if (e.hp.ok) { e.i = e.hp.ti; e.j = e.hp.tj; e.hp = null; arrived(e); }
         else { const p = hopPos(e.hp, 1); e.fall = {x: p[0], y: p[1], v: 0, back: e.hp.ti < 0 || e.hp.tj < 0}; e.hp = null; if (e.kind === 'wolfy') sound('yelp'); }
@@ -499,7 +677,11 @@ function updateEnemies(dt) {
     } else if (e.hatch > 0) {
       e.hatch -= dt;
       if (!e.growled && e.hatch <= GROWL_LEAD) { e.growled = true; sound('growl'); }   // the growl ends just as the costume pops
-      if (e.hatch <= 0) { e.kind = 'wolfy'; e.wait = WOLFY_REST; e.pop = POP_TIME; }   // the costume pops (the growl has just ended; there is no howl)
+      if (e.hatch <= 0) {
+        e.kind = 'wolfy'; e.sup = special === 'superWolfy'; e.popTime = e.sup ? TRANSFORM_TIME : POP_TIME; e.pop = e.popTime;
+        e.wait = Math.max(WOLFY_REST * speed, e.sup ? TRANSFORM_TIME : 0);   // (Super Wolfy stands still while he goes berserk and grows)
+        if (e.sup) sound('superGrowl');
+      }   // the costume pops (the growl has just ended; there is no howl)
     } else if ((e.wait -= dt) <= 0) decide(e);
   }
   if (cur === enemies) enemies = enemies.filter(e => !e.dead);
@@ -518,12 +700,24 @@ function behindWall(e) {
 }
 
 // ---- Wolfy: a gray wolf who turns to face the way he hops ----
+function wolfySize(e) {   // Super Wolfy grows from 1 to SUPER_SIZE while he goes berserk
+  if (!e.sup) return 1;
+  return e.pop > 0 ? 1 + (SUPER_SIZE - 1) * (1 - e.pop / e.popTime) : SUPER_SIZE;
+}
 function drawWolfy(x, y, e) {   // (x, y) is the point where his feet touch
   const f = e.face || {away: false, right: true}, dx = f.right ? 1 : -1, away = f.away;
   const r = A * .5, FUR = '#7d8590', DARKF = '#4b525b', LIGHT = '#dfe3e8', PINK = '#e8a0ae';
   let stretch = 0, lean = 0;
   if (e.hp) { const t = Math.min(1, e.hp.t); stretch = .16 * Math.sin(Math.PI * t); lean = Math.cos(Math.PI * t); }
-  g.save(); g.translate(x, y); g.scale(1 - stretch * .6, 1 + stretch);
+  const S = wolfySize(e);   // 1, or bigger for Super Wolfy
+  g.save(); g.translate(x, y); g.scale((1 - stretch * .6) * S, (1 + stretch) * S);
+  const berserk = e.sup && e.pop > 0;   // Super Wolfy has just popped out of the costume: he jerks around at weird, distorted angles while he grows
+  if (berserk) {
+    const step = Math.floor(performance.now() / 55), d = Math.min(1, e.pop / e.popTime / .15);   // the pose changes every 55 ms; d settles the jerking down at the very end
+    const n = k => hh(step, 7, 3, k) - .5, cy = -A * .7;   // random numbers from -0.5 to 0.5 that change with each pose; cy: about the middle of his body
+    g.translate(n(1) * A * .35 * d, n(2) * A * .12 * d);
+    g.translate(0, cy); g.rotate(n(3) * 1.3 * d); g.transform(1, 0, n(4) * 1.1 * d, 1, 0, 0); g.scale(1 + n(5) * .7 * d, 1 + n(6) * .5 * d); g.translate(0, -cy);
+  }
   g.fillStyle = DARKF;   // legs
   for (const s of [-1, 1]) { g.beginPath(); g.ellipse(s * r * .28 + dx * r * .08, -r * .38, r * .1, r * .38, 0, 0, 7); g.fill(); }   // long thin legs
   const by = -r * 1.15;   // centre of the body
@@ -556,7 +750,7 @@ function drawWolfy(x, y, e) {   // (x, y) is the point where his feet touch
       g.strokeStyle = DARKF; g.lineWidth = Math.max(1.5, hr * .12);
       for (const s of [-1, 1]) {
         const X = ex + s * hr * .38, Y = hy - hr * .15;
-        g.beginPath(); g.ellipse(X, Y, hr * .2, hr * .12, 0, 0, 7); g.fillStyle = '#ffd23f'; g.fill(); blob(X + dx * hr * .05, Y, hr * .07, '#1b1620');   // narrow eye
+        g.beginPath(); g.ellipse(X, Y, hr * .2, hr * .12, 0, 0, 7); g.fillStyle = e.sup && !(berserk && Math.floor(performance.now() / 55) % 2) ? '#ff1a1a' : '#ffd23f'; g.fill();   // (the eyes flicker between red and yellow while he is berserk) blob(X + dx * hr * .05, Y, hr * .07, e.sup ? '#4a0000' : '#1b1620');   // narrow eye (evil red for Super Wolfy)
         g.beginPath(); g.moveTo(X - s * hr * .24, Y - hr * .08); g.lineTo(X + s * hr * .24, Y - hr * .32); g.stroke();   // slanted brow
       }
     }
@@ -570,7 +764,8 @@ function drawWolfy(x, y, e) {   // (x, y) is the point where his feet touch
 function drawCostume(x, y, e) {   // (x, y) is the point where it touches the cube
   const r = A * .3;
   let ox = 0, rot = 0;
-  if (e.hatch > 0) { const k = 1 - e.hatch / 1.5, t = performance.now(); ox = Math.sin(t / 18) * (1 + 3 * k); rot = Math.sin(t / 23) * .12 * k; }
+  const angry = special === 'angryCostume';   // special level 5: it shakes the whole way down, and harder at the bottom
+  if (e.hatch > 0 || angry) { const k = Math.max(angry ? ANGRY_SHAKE : 0, e.hatch > 0 ? 1 - e.hatch / 1.5 : 0), t = performance.now(); ox = Math.sin(t / 18) * (1 + 3 * k); rot = Math.sin(t / 23) * .12 * k; }
   g.save(); g.translate(x + ox, y - r * .95); g.rotate(rot);
   // ears stuck on crookedly, behind the wool: different sizes, colors and angles (side 1 = droops, -1 = sticks up)
   for (const [ex, ey, rx, ry, ang, side, col] of [[-1.0, -.1, .26, .5, .6, 1, '#4a3f48'], [.95, -.6, .2, .4, .5, -1, '#6e5f6a']]) {
@@ -604,10 +799,11 @@ function drawRedBall(x, y, e) {   // (x, y) is the point where it touches the cu
   if (e.drop) stretch = .2;                                   // falling in from the top of the screen
   else if (e.fall) stretch = .15;                             // falling off the edge
   else if (e.hp) { const t = Math.min(1, e.hp.t); stretch = .2 * Math.sin(Math.PI * t); if (t > .85) squash = (t - .85) / .15 * .3; }
-  else if (e.wait > 0) squash = .3 * Math.min(1, e.wait / BALL_REST);   // flattened just after landing, then springs back
+  else if (e.wait > 0) squash = .3 * Math.min(1, e.wait / (BALL_REST * speed));   // flattened just after landing, then springs back
   g.save(); g.translate(x, y); g.scale(1 - stretch * .45 + squash * .5, 1 + stretch - squash);
   const grad = g.createRadialGradient(-R * .35, -R * 1.35, R * .1, 0, -R, R * 1.05);   // light from the upper left
-  grad.addColorStop(0, '#ff9a9a'); grad.addColorStop(.45, '#e63946'); grad.addColorStop(1, '#9d1c2b');
+  if (special === 'blackBalls') { grad.addColorStop(0, '#9aa0ad'); grad.addColorStop(.4, '#2c2e35'); grad.addColorStop(1, '#0a0a0d'); }   // special level 3: glossy black
+  else { grad.addColorStop(0, '#ff9a9a'); grad.addColorStop(.45, '#e63946'); grad.addColorStop(1, '#9d1c2b'); }
   g.beginPath(); g.arc(0, -R, R, 0, 7); g.fillStyle = grad; g.fill();
   g.beginPath(); g.ellipse(-R * .35, -R * 1.4, R * .22, R * .13, -.6, 0, 7); g.fillStyle = 'rgba(255,255,255,.75)'; g.fill();   // shiny spot
   g.restore();
@@ -615,7 +811,12 @@ function drawRedBall(x, y, e) {   // (x, y) is the point where it touches the cu
 
 function drawEnemy(e) {
   const p = enemyPos(e);
-  if (e.kind === 'wolfy') { drawWolfy(p[0], p[1], e); if (e.pop > 0) drawWoolPuffs(p[0], p[1] - A * .4, e.pop / POP_TIME); return; }
+  if (e.kind === 'wolfy') {
+    drawWolfy(p[0], p[1], e);
+    const woolLeft = (e.pop - (e.popTime - POP_TIME)) / POP_TIME;   // the wool flies off for POP_TIME seconds (Super Wolfy keeps going berserk a while longer)
+    if (woolLeft > 0) drawWoolPuffs(p[0], p[1] - A * .4, woolLeft);
+    return;
+  }
   if (e.kind === 'costume') { drawCostume(p[0], p[1], e); return; }
   drawRedBall(p[0], p[1], e);
 }
@@ -650,7 +851,7 @@ function startRide(d) {
   const mid = [from[0], Math.min(from[1], Math.max(from[1] - A, minY))];   // straight up one cube-height
   const top = [r0[0], Math.max(r0[1] - A * RIDE_TOP, minY)];   // then across to RIDE_TOP cube-heights above the rear stack
   const len1 = from[1] - mid[1], len2 = Math.hypot(top[0] - mid[0], top[1] - mid[1]);
-  ride = {d, t: 0, phase: 0, from, mid, top, len1, len2, drop: r0[1] - top[1], y: 0, v: 0, dur: Math.max(.3, (len1 + len2) / (RIDE_SPEED * A))};   // constant speed: longer ride, longer time
+  ride = {d, t: 0, phase: 0, from, mid, top, len1, len2, drop: r0[1] - top[1], y: 0, v: 0, dur: Math.max(.3, (len1 + len2) / (RIDE_SPEED / speed * A))};   // constant speed: longer ride, longer time
 }
 
 function ridePos() {
@@ -673,7 +874,7 @@ function updateRide(dt) {
     }
   } else {
     ride.v += 3000 * dt; ride.y -= ride.v * dt;
-    if (ride.y <= 0) { ride = null; rest = LAMBERT_REST; landed(); }
+    if (ride.y <= 0) { ride = null; rest = LAMBERT_REST * speed; landed(); }
   }
 }
 
@@ -701,7 +902,10 @@ function drawPops() {   // bits of a burst balloon flying outward
   }
 }
 
-function newLevel() { do { gen(); } while (!solvable()); levelSeed = Math.random() * 1000; makeBalloons(); makeCracks(); pops = []; enemies = []; spawnT = 3; place(); pause = false; }
+function newLevel() {
+  speed = Math.max(MIN_SPEED, Math.pow(SPEED_STEP, level - 1)); special = specialFor(level); setBoardSize(special === 'bigBoard' ? BIG_N : NORMAL_N); syncLevelMenu();
+  do { gen(); } while (!solvable()); eatenAt = h.map(r => r.map(() => null)); levelClock = 0; coinTexts = [];
+  coins = special === 'coins' ? h.map((r, i) => r.map((hv, j) => hv > 0 && !(i === 0 && j === 0) && Math.random() < COIN_CHANCE)) : null; levelSeed = Math.random() * 1000; makeBalloons(); makeCracks(); pops = []; enemies = []; spawnT = FIRST_SPAWN * speed; place(); pause = false; }
 
 const LAMBERT_HOP = 0.2, LAMBERT_REST = 0.2;   // hop time and pause after landing, in seconds
 let rest = 0, queued = null, ride = null, balloons = [];
@@ -713,7 +917,7 @@ const BALLOON_HANG = 0.94, BALLOON_STRING = 0.85, BALLOON_R = 0.42;   // in cube
 const RIDE_SPEED = 4.7, RIDE_TOP = 1.5;   // ride speed in cube-heights per second; RIDE_TOP = how many cube-heights above the rear stack his feet end up
 let pops = [];   // balloons that have burst
 function move(di, dj) {
-  if (fall || pause || over || dying > 0 || ride) return;
+  if (fall || pause || paused || over || dying > 0 || ride) return;
   if (hop || rest > 0) { queued = [di, dj]; return; }   // remember one swipe or key press
   const ni = pi + di, nj = pj + dj;
   const ok = ni >= 0 && nj >= 0 && ni < N && nj < N && h[ni][nj] > 0;
@@ -735,32 +939,41 @@ function hopPos(p, t) {
 
 function landed() {
   if (enemies.some(e => !e.hp && !e.fall && !e.drop && e.i === pi && e.j === pj)) { die(); return; }
-  if (!seen[pi][pj]) { seen[pi][pj] = true; addScore(GRASS_POINTS); }
+  if (!seen[pi][pj]) { seen[pi][pj] = true; eatenAt[pi][pj] = levelClock; addScore(GRASS_POINTS); }
+  if (coins && coins[pi][pj]) {   // special level 34: he picks up the coin on this patch
+    coins[pi][pj] = false; addScore(COIN_POINTS); sound('coin');
+    const q = P(pi + .5, pj + .5, h[pi][pj]); coinTexts.push({x: q[0], y: q[1] - A * .9, t: 0});
+  }
+  if (seen[pi][pj] && growthOf(pi, pj) > 0) { eatenAt[pi][pj] = levelClock; addScore(GRASS_POINTS); }   // special level 8: he eats grass that has only partly grown back too, and it goes back to bare
   if (seen.every((r, i) => r.every((s, j) => s || h[i][j] === 0))) {
     addScore(LEVEL_POINTS); pause = true; msg = 'Level clear!'; sound('clear');
-    setTimeout(() => { level++; msg = ''; newLevel(); }, 1300);
+    levelTimer = setTimeout(() => { level++; msg = ''; newLevel(); }, 1300);
   }
 }
 
 function update(dt) {
   for (const p of pops) p.t += dt;
   if (noticeT > 0) noticeT -= dt;
-  if (bump) { bump.t += dt / BUMP_TIME; if (bump.t >= 1) bump = null; }
+  if (bump) { bump.t += dt / (BUMP_TIME * speed); if (bump.t >= 1) bump = null; }
   pops = pops.filter(p => p.t < .4);
   if (dying > 0) {   // frozen for a moment after being hit, then the next life starts
     dying -= dt;
-    if (dying <= 0) { dying = 0; enemies = []; spawnT = 3; if (lives <= 0) endGame(); else place(); }
+    if (dying <= 0) { dying = 0; enemies = []; spawnT = FIRST_SPAWN * speed; if (lives <= 0) endGame(); else place(); }
     return;
   }
+  levelClock += dt;
+  for (const c of coinTexts) c.t += dt / .9;
+  coinTexts = coinTexts.filter(c => c.t < 1);
+  if (special === 'regrow' && !pause) regrowGrass();
   updateEnemies(dt);
   checkSwap();
   if (ride) { updateRide(dt); return; }
   if (rest > 0) { rest -= dt; if (rest <= 0 && queued) { const q = queued; queued = null; move(q[0], q[1]); } }
   if (hop) {
-    hop.t += dt / LAMBERT_HOP;
+    hop.t += dt / (LAMBERT_HOP * speed);
     if (hop.t >= 1) {
       if (hop.balloon) { startRide(hop.balloon); hop = null; sound('grab'); }
-      else if (hop.ok) { pi = hop.ti; pj = hop.tj; hop = null; rest = LAMBERT_REST; landed(); }
+      else if (hop.ok) { pi = hop.ti; pj = hop.tj; hop = null; rest = LAMBERT_REST * speed; landed(); }
       else { const p = hopPos(hop, 1); fall = {x: p[0], y: p[1], v: 0, back: hop.back}; hop = null; sound('fall'); }
     }
   } else if (fall) {
@@ -825,22 +1038,44 @@ function crack(a, b, d, s) {   // a thin crack across a rock face
   g.strokeStyle = 'rgba(30,35,45,.35)'; g.stroke();
   g.strokeStyle = OUTLINE;
 }
-function tufts(i, j, z, eaten) {   // little tufts of grass blades on top of the column at (i, j); z is the height of the top face
-  const n = eaten ? 5 : TUFTS_PER_PATCH;
+function tufts(i, j, z, eaten, grow) {   // little tufts of grass blades on top of the column at (i, j); z is the height of the top face. grow (0 to 1) says how far an EATEN patch has grown back: 0 = khaki stubble only
+  const sprout = eaten && grow > 0;   // growing back: green blades again, more and taller as grow increases
+  const n = !eaten ? TUFTS_PER_PATCH : sprout ? Math.round(5 + (TUFTS_PER_PATCH - 5) * grow) : 5;
   g.lineCap = 'round';
   for (let t = 0; t < n; t++) {
     const base = P(i + GRASS_MARGIN + (1 - 2 * GRASS_MARGIN) * hh(i, j, 0, 10 + t * 3), j + GRASS_MARGIN + (1 - 2 * GRASS_MARGIN) * hh(i, j, 0, 11 + t * 3), z);
-    const blades = eaten ? 3 : (hh(i, j, 0, 12 + t * 3) > .5 ? 4 : 3);
+    const blades = eaten && !sprout ? 3 : (hh(i, j, 0, 12 + t * 3) > .5 ? 4 : 3);
     for (let b = 0; b < blades; b++) {
       const lean = (b - (blades - 1) / 2) * A * .05 + (hh(i, j, t, 20 + b) - .5) * A * .05;   // blades fan out a little
-      const ht = A * (eaten ? .04 + .04 * hh(i, j, t, 30 + b) : .16 + .17 * hh(i, j, t, 30 + b));
-      g.strokeStyle = eaten ? STUBBLE_COLORS[(b + t) % 2] : BLADE_COLORS[(b + t) % 3];
-      g.lineWidth = eaten ? 1 : 1.7;
+      const full = .16 + .17 * hh(i, j, t, 30 + b), stub = .04 + .04 * hh(i, j, t, 30 + b);
+      const ht = A * (!eaten ? full : sprout ? stub + (full - stub) * grow : stub);   // a stub, a part-grown blade, or a full blade
+      g.strokeStyle = eaten && !sprout ? STUBBLE_COLORS[(b + t) % 2] : BLADE_COLORS[(b + t) % 3];
+      g.lineWidth = eaten && !sprout ? 1 : 1.7;
       g.beginPath(); g.moveTo(base[0] + lean * .3, base[1]);
       g.quadraticCurveTo(base[0] + lean * .8, base[1] - ht * .6, base[0] + lean * 1.6, base[1] - ht); g.stroke();
     }
   }
   g.lineCap = 'butt'; g.lineWidth = 1; g.strokeStyle = OUTLINE;   // put back what drawCubes() uses for the rock outlines
+}
+function drawCoin(i, j, z) {   // a gold coin standing on edge in the middle of the patch, spinning and bobbing so that it catches the eye
+  const q = P(i + .5, j + .5, z), t = performance.now() / 1000 + hh(i, j, 0, 40) * 6.3;
+  const rr = A * .24, wx = Math.max(.12, Math.abs(Math.cos(t * 2.6))), cy = q[1] - rr * 1.5 - Math.abs(Math.sin(t * 1.7)) * A * .06;
+  g.save(); g.translate(q[0], cy);
+  g.fillStyle = 'rgba(0,0,0,.18)'; g.beginPath(); g.ellipse(0, rr * 1.5, rr * .8, rr * .3, 0, 0, 7); g.fill();   // its shadow on the grass
+  g.scale(wx, 1);   // spinning around the vertical axis: it looks thin when it is edge-on
+  const gr = g.createRadialGradient(-rr * .3, -rr * .3, rr * .1, 0, 0, rr);
+  gr.addColorStop(0, '#fff3a0'); gr.addColorStop(.55, '#ffd21f'); gr.addColorStop(1, '#c98d00');
+  g.beginPath(); g.arc(0, 0, rr, 0, 7); g.fillStyle = gr; g.fill(); g.lineWidth = 1.5; g.strokeStyle = '#8a5a00'; g.stroke();
+  g.beginPath(); g.arc(0, 0, rr * .62, 0, 7); g.strokeStyle = 'rgba(138,90,0,.55)'; g.stroke();   // the rim of the coin
+  g.restore();
+}
+function drawCoinTexts() {   // '+200' floating up and fading where a coin was picked up
+  g.save(); g.textAlign = 'center'; g.font = 'bold 22px -apple-system,Helvetica,Arial,sans-serif'; g.lineWidth = 4; g.lineJoin = 'round';
+  for (const c of coinTexts) {
+    g.globalAlpha = Math.max(0, 1 - c.t * c.t); const y = c.y - c.t * A * 1.1;
+    g.strokeStyle = '#8a5a00'; g.strokeText('+' + COIN_POINTS, c.x, y); g.fillStyle = '#ffe066'; g.fillText('+' + COIN_POINTS, c.x, y);
+  }
+  g.restore();
 }
 function flower(i, j, z) {   // a small daisy on an uneaten patch of grass
   const p = P(i + .3 + .4 * hh(i, j, 0, 5), j + .3 + .4 * hh(i, j, 0, 6), z), r = A * .08;
@@ -855,10 +1090,11 @@ function drawCubes() {
   for (let i = 0; i < N; i++) for (let j = 0; j < N; j++) for (let k = 0; k < N; k++) if (c[i][j][k]) list.push([i, j, k]);
   list.sort((a, b) => (a[0] + a[1] + a[2]) - (b[0] + b[1] + b[2]));   // far to near
   for (const [i, j, k] of list) {
-    const top = k === h[i][j] - 1, v = hh(i, j, k, 1) * 5 - 2.5;   // v varies each rock's shade a little
-    poly([P(i, j, k + 1), P(i + 1, j, k + 1), P(i + 1, j + 1, k + 1), P(i, j + 1, k + 1)], top && seen[i][j] ? EATEN : GRASS);
-    if (top && GRASS_STYLE === 'tufts') tufts(i, j, k + 1, seen[i][j]);
+    const top = k === h[i][j] - 1, v = hh(i, j, k, 1) * 5 - 2.5, grow = top ? growthOf(i, j) : 0;   // grow > 0: an eaten patch that is growing back (special level 8)   // v varies each rock's shade a little
+    poly([P(i, j, k + 1), P(i + 1, j, k + 1), P(i + 1, j + 1, k + 1), P(i, j + 1, k + 1)], top && seen[i][j] ? (grow > 0 ? mixHex(EATEN, GRASS, grow) : EATEN) : GRASS);
+    if (top && GRASS_STYLE === 'tufts') tufts(i, j, k + 1, seen[i][j], grow);
     if (top && !seen[i][j] && hh(i, j, 0, 3) < .17) flower(i, j, k + 1);
+    if (top && coins && coins[i][j]) drawCoin(i, j, k + 1);
     poly([P(i + 1, j, k), P(i + 1, j + 1, k), P(i + 1, j + 1, k + 1), P(i + 1, j, k + 1)], `hsl(215, 9%, ${44 + v}%)`);   // right face (darker rock)
     if (cracks.has(i + ',' + j + ',' + k + ',R')) crack(P(i + 1, j, k), P(i + 1, j + 1, k), P(i + 1, j, k + 1), hh(i, j, k, 2) * .6);
     poly([P(i, j + 1, k), P(i + 1, j + 1, k), P(i + 1, j + 1, k + 1), P(i, j + 1, k + 1)], `hsl(215, 8%, ${62 + v}%)`);   // left face (lighter rock)
@@ -884,7 +1120,7 @@ function drawPlayer(x, y, still) {   // (x, y) is the point where his feet touch
   else if (hop) { const t = Math.min(1, hop.t); stretch = .16 * Math.sin(Math.PI * t); ears = Math.cos(Math.PI * t); }
   else if (fall) ears = -1;
   else if (bump) { stretch = .16 * Math.sin(Math.PI * bump.t); ears = Math.cos(Math.PI * bump.t); }   // the little hop in place
-  else if (rest > 0) { stretch = -.14 * rest / LAMBERT_REST; ears = .5 * rest / LAMBERT_REST; }
+  else if (rest > 0) { stretch = -.14 * rest / (LAMBERT_REST * speed); ears = .5 * rest / (LAMBERT_REST * speed); }
   g.save(); g.translate(x, y); g.scale(1 - stretch * .6, 1 + stretch);
   g.fillStyle = DARK;   // legs
   for (const s of [-1, 1]) { g.beginPath(); g.ellipse(s * r * .34 + dx * r * .08, -r * .3, r * .15, r * .3, 0, 0, 7); g.fill(); }
@@ -1051,10 +1287,11 @@ function draw() {
   g.fillText('Level ' + level, 14, 54);
   drawLogo(W - 24, 44);
   drawLives();
-  drawSpeaker();
+  drawButtons();
   if (noticeT > 0) { g.textAlign = 'center'; g.fillStyle = '#b4531a'; g.font = 'bold 28px -apple-system,Helvetica,Arial,sans-serif'; g.lineWidth = 5; g.strokeStyle = '#ffffff'; g.strokeText(notice, W / 2, 215); g.fillText(notice, W / 2, 215); }
   g.textAlign = 'center'; g.fillStyle = '#4a6a8f'; g.font = '15px -apple-system,Helvetica,Arial,sans-serif';
-  g.fillText('Hop with Q E Z C, the arrow keys, or a diagonal swipe', W / 2, H - 16);
+  g.font = '13px -apple-system,Helvetica,Arial,sans-serif';   // smaller and shifted right, to leave room for the two buttons at the left
+  g.fillText('Hop with Q E Z C, the arrow keys, or a diagonal swipe', 100 + (W - 108) / 2, H - 20, W - 110);
   if (over || msg) {
     if (over && !entering) drawScoreTable();
     g.fillStyle = '#b4531a'; g.font = 'bold 40px -apple-system,Helvetica,Arial,sans-serif';
@@ -1062,14 +1299,19 @@ function draw() {
     g.fillText(over ? 'Game over' : msg, W / 2, 150);
     if (over) g.lineJoin = 'miter';
   }
+  drawCoinTexts();
+  if (paused) drawPausedOverlay();
 }
 
-// ---- Sound: most sounds are made in code with the Web Audio API; the bleat and the growl are recorded clips (SOUND_CLIPS, at the bottom); see section 7b above ----
+// ---- Sound: most sounds are made in code with the Web Audio API; the bleat, the growl and the howl are recorded clips (SOUND_CLIPS, at the bottom); see section 7b above ----
 const IS_TOUCH = ('ontouchstart' in window) || navigator.maxTouchPoints > 0;
 let savedSound = null;
 try { savedSound = localStorage.getItem('lambert-sound'); } catch (err) {}
 const audio = {ctx: null, on: savedSound ? savedSound === 'on' : !IS_TOUCH};   // on by default on a computer, off on a touch device
-const SPEAKER = {x: W - 26, y: H - 26, r: 18};   // the mute button, bottom right
+// The two small round buttons sit side by side in the lower left corner. History: the mute button was first at the bottom right, and the owner kept hitting it by accident
+// while swiping; at the top (middle, then right) they got in the way of balloons and looked odd. Most people are right-handed, so the lower left is the place a swiping
+// thumb is least likely to touch. They react only to a TAP, never to a swipe (a swipe that starts on one is ignored).
+const PAUSE_BTN = {x: 26, y: H - 26, r: 18}, SPEAKER = {x: 72, y: H - 26, r: 18};   // side by side in the lower left corner; the hint text beside them is moved right to make room
 let lastBounce = 0;
 
 function unlockAudio() {   // browsers only allow sound after a key press or a touch
@@ -1084,6 +1326,7 @@ function unlockAudio() {   // browsers only allow sound after a key press or a t
 const clipBuffers = {};
 const SOUND_BOOST = 2.5;    // multiplies the volume of every synthesized sound (tone() and noiseBurst()); the owner found them too quiet next to the bleat. Raise or lower it to change them all at once
 const BLEAT_VOLUME = 0.2;   // volume of the recorded bleat when LamBert falls (0 to 1); the other sounds are quiet, so tune by ear
+const HOWL_VOLUME = 0.2;   // volume of the recorded howl when Wolfy falls (0 to 1)
 const GROWL_VOLUME = 0.3;   // volume of the recorded growl while Wolfy's costume shakes (0 to 1)
 function loadClips() {
   if (!audio.ctx || typeof SOUND_CLIPS === 'undefined') return;
@@ -1097,11 +1340,11 @@ function loadClips() {
     } catch (err) {}
   }
 }
-function playClip(name, vol) {   // play a recorded clip; returns false if it is not ready (the caller then uses a synthesized sound)
+function playClip(name, vol, rate, delay) {   // play a recorded clip; returns false if it is not ready (the caller then uses a synthesized sound). rate (default 1) changes speed and pitch together (0.8 = slower and lower); delay (default 0) is seconds to wait before it starts
   if (!audio.on || !audio.ctx || !clipBuffers[name]) return false;
   const src = audio.ctx.createBufferSource(), gn = audio.ctx.createGain();
-  src.buffer = clipBuffers[name]; gn.gain.value = vol;
-  src.connect(gn); gn.connect(audio.ctx.destination); src.start();
+  src.buffer = clipBuffers[name]; gn.gain.value = vol; src.playbackRate.value = rate || 1;
+  src.connect(gn); gn.connect(audio.ctx.destination); src.start(audio.ctx.currentTime + (delay || 0));
   return true;
 }
 
@@ -1133,9 +1376,11 @@ function sound(name) {
     case 'wolfstep': tone(120, .07, 'triangle', .035, 90); break;
     case 'grab': tone(420, .12, 'sine', .06, 900); break;                          // grabbing the balloon string
     case 'pop': noiseBurst(.09, .07, 1500); tone(700, .06, 'triangle', .03, 280); break;   // the balloon bursts (kept soft: not harsh)
-    case 'yelp': tone(900, .35, 'sawtooth', .04, 200); break;                      // Wolfy falls to his doom
+    case 'yelp': if (!playClip('howl', HOWL_VOLUME)) tone(900, .35, 'sawtooth', .04, 200); break;   // Wolfy falls to his doom: a recorded howl (the old synthesized yelp is only a fallback)
     case 'fall': if (!playClip('bleat', BLEAT_VOLUME)) tone(900, .55, 'sine', .07, 140); break;   // LamBert falls: a recorded bleat (the old falling whistle is only a fallback)
-    case 'growl': playClip('growl', GROWL_VOLUME); break;                          // Wolfy growls while the costume shakes (recorded only, no synthesized fallback)
+    case 'coin': tone(988, .08, 'square', .06); tone(1319, .35, 'square', .06, 1319, .08); break;   // the classic two-note arcade coin 'ding'
+    case 'growl': playClip('growl', GROWL_VOLUME); break;
+    case 'superGrowl': for (const [rate, delay] of SUPER_GROWLS) playClip('growl', GROWL_VOLUME * .7, rate, delay); break;   // Super Wolfy: the growl three times at once, a little lower and later each time, so it sounds like a pack                          // Wolfy growls while the costume shakes (recorded only, no synthesized fallback)
     case 'death': for (let n = 0; n < 6; n++) tone(340 + (n % 2 ? -30 : 30), .07, 'sawtooth', .045, null, n * .065); break;   // a bleat: baa
     case 'extralife': [784, 988, 1319].forEach((f, n) => tone(f, .16, 'triangle', .08, null, n * .11)); break;
     case 'clear': [523, 659, 784, 1047].forEach((f, n) => tone(f, .2, 'triangle', .08, null, n * .12)); break;
@@ -1148,11 +1393,47 @@ function toggleSound() {
   if (audio.on) { unlockAudio(); sound('hop'); }
 }
 
-function hitSpeaker(clientX, clientY) {   // is this screen position on the speaker button?
+function hitButton(b, clientX, clientY) {   // is this screen position on the round button b? (a little extra room makes it easier to tap)
   const r = cv.getBoundingClientRect(), x = (clientX - r.left) * W / r.width, y = (clientY - r.top) * H / r.height;
-  return Math.hypot(x - SPEAKER.x, y - SPEAKER.y) < SPEAKER.r;
+  return Math.hypot(x - b.x, y - b.y) < b.r + 4;
 }
-cv.addEventListener('pointerdown', e => { unlockAudio(); if (hitSpeaker(e.clientX, e.clientY)) toggleSound(); });
+function hitSpeaker(cx, cy) { return hitButton(SPEAKER, cx, cy); }
+function hitPause(cx, cy) { return hitButton(PAUSE_BTN, cx, cy); }
+
+// Pausing. P or Escape toggles it, and so does the pause button. While paused, tapping or clicking anywhere (or P, Escape, Space)
+// resumes, and the sound button still works. The game also pauses by itself when the page is hidden or the window loses focus.
+function togglePause() { if (!over && !entering) paused = !paused; }
+function autoPause() { if (!over && !entering) paused = true; }
+document.addEventListener('visibilitychange', () => { if (document.hidden) autoPause(); });
+addEventListener('blur', autoPause);
+
+// The buttons react to a TAP (the finger or mouse went down and up in the same place), never to a swipe.
+let downX = 0, downY = 0;
+cv.addEventListener('pointerdown', e => { unlockAudio(); downX = e.clientX; downY = e.clientY; });
+cv.addEventListener('pointerup', e => {
+  if (Math.hypot(e.clientX - downX, e.clientY - downY) > 12) return;   // it moved: a swipe or a drag, not a tap
+  if (hitSpeaker(downX, downY) && hitSpeaker(e.clientX, e.clientY)) { toggleSound(); return; }
+  if (paused) { paused = false; return; }                              // tap anywhere to resume
+  if (hitPause(downX, downY) && hitPause(e.clientX, e.clientY)) togglePause();
+});
+
+function drawButtons() { drawSpeaker(); drawPauseButton(); }
+function drawPauseButton() {   // two bars normally; a play triangle while paused
+  g.save(); g.translate(PAUSE_BTN.x, PAUSE_BTN.y);
+  g.fillStyle = 'rgba(255,255,255,.55)'; g.beginPath(); g.arc(0, 0, PAUSE_BTN.r, 0, 7); g.fill();
+  g.fillStyle = '#3f343c';
+  if (paused) { g.beginPath(); g.moveTo(-4, -8); g.lineTo(-4, 8); g.lineTo(8, 0); g.closePath(); g.fill(); }
+  else { g.fillRect(-6, -7, 4.5, 14); g.fillRect(1.5, -7, 4.5, 14); }
+  g.restore();
+}
+function drawPausedOverlay() {   // fades the whole screen and says how to resume
+  g.fillStyle = 'rgba(255,255,255,.6)'; g.fillRect(0, 0, W, H);
+  g.textAlign = 'center'; g.fillStyle = '#b4531a'; g.font = 'bold 40px -apple-system,Helvetica,Arial,sans-serif';
+  g.lineWidth = 6; g.lineJoin = 'round'; g.strokeStyle = '#ffffff'; g.strokeText('Paused', W / 2, 300); g.fillText('Paused', W / 2, 300);
+  g.lineJoin = 'miter'; g.fillStyle = '#1d3557'; g.font = '18px -apple-system,Helvetica,Arial,sans-serif';
+  g.fillText(IS_TOUCH ? 'Tap anywhere to resume' : 'Press P or click to resume', W / 2, 338);
+  drawButtons();   // drawn again on top so the buttons are not faded
+}
 
 function drawSpeaker() {   // the mute button: a little speaker, with sound waves when the sound is on and an X when it is off
   g.save(); g.translate(SPEAKER.x, SPEAKER.y);
@@ -1168,19 +1449,22 @@ function drawSpeaker() {   // the mute button: a little speaker, with sound wave
 const K = {q: [-1, 0], e: [0, -1], c: [1, 0], z: [0, 1],
            ArrowLeft: [-1, 0], ArrowUp: [0, -1], ArrowRight: [1, 0], ArrowDown: [0, 1]};
 addEventListener('keydown', e => {
+  if (e.target === levelMenu) return;   // (the test menu has the keyboard while it is open)
   if (entering) { if (e.key === 'Enter') submitName(); return; }   // typing a name: the game's keys are off
   const k = e.key.length === 1 ? e.key.toLowerCase() : e.key;
   unlockAudio();
   if (k === 'm') { toggleSound(); return; }
+  if (k === 'p' || k === 'Escape') { togglePause(); return; }
   if (k === ' ') {
     e.preventDefault();
-    if (over && overT <= 0) startNewGame();
+    if (paused) paused = false;
+    else if (over && overT <= 0) startNewGame();
   } else if (K[k]) { e.preventDefault(); move(K[k][0], K[k][1]); }
 });
 
 // Touch: a diagonal swipe anywhere on the screen hops in that screen direction
 let sx = 0, sy = 0, swiped = false;
-addEventListener('touchstart', e => { const t = e.touches[0]; sx = t.clientX; sy = t.clientY; swiped = hitSpeaker(t.clientX, t.clientY); }, {passive: true});   // a touch on the speaker button is not a swipe
+addEventListener('touchstart', e => { const t = e.touches[0]; sx = t.clientX; sy = t.clientY; if (e.target === levelMenu) { swiped = true; return; } swiped = hitSpeaker(t.clientX, t.clientY) || hitPause(t.clientX, t.clientY); }, {passive: true});   // a touch that starts on a button is not a swipe
 addEventListener('touchmove', e => {
   e.preventDefault();
   if (swiped) return;
@@ -1190,7 +1474,8 @@ addEventListener('touchmove', e => {
   const d = dy < 0 ? (dx < 0 ? [-1, 0] : [0, -1]) : (dx < 0 ? [0, 1] : [1, 0]);
   move(d[0], d[1]);
 }, {passive: false});
-addEventListener('touchend', () => {
+addEventListener('touchend', e => {
+  if (e.target === levelMenu) return;
   unlockAudio();
   if (!swiped && over && !entering && overT <= 0) startNewGame();   // tap to restart
 });
@@ -1200,15 +1485,19 @@ let last = performance.now();
 (function frame(now) {
   const dt = Math.min(.05, (now - last) / 1000); last = now;
   if (overT > 0) overT -= dt;
-  update(dt); draw(); requestAnimationFrame(frame);
+  if (!paused) update(dt);   // everything stops while paused
+  draw(); requestAnimationFrame(frame);
 })(last);
 </script>
 <script>
 /* Recorded sound clips, as base64 text (one mp3 per key). Used by loadClips() and playClip() in the main script.
-   Long lines of random-looking letters are normal here: do not edit them by hand. */
+   Long lines of random-looking letters are normal here: do not edit them by hand.
+   All three clips are from Pixabay (free sound effects, Pixabay license, shortened and resampled by the owner); the
+   source page of each is given in its comment below and in section 7b at the top of the file. */
 const SOUND_CLIPS = {
-  bleat: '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',   // LamBert's bleat when he falls, 0.94 s, mono, 22 kHz mp3
-  growl: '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'   // Wolfy's growl while his costume shakes, 1.15 s, mono, 22 kHz mp3
+  bleat: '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',   // LamBert's bleat when he falls, 0.94 s, mono, 22 kHz mp3. Source: https://pixabay.com/sound-effects/nature-goat-sound-effect-390305/
+  howl: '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',   // Wolfy's howl when he falls to his doom, 2.1 s, mono, 22 kHz mp3. Source: https://pixabay.com/sound-effects/nature-wolf-howl-140235/
+  growl: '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'   // Wolfy's growl while his costume shakes, 1.15 s, mono, 22 kHz mp3. Source: https://pixabay.com/sound-effects/horror-snarls-and-growls-172823/
 };
 </script>
 </body></html>
