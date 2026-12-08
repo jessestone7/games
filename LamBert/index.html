@@ -141,7 +141,8 @@ html,body{touch-action:none;overscroll-behavior:none;-webkit-user-select:none;us
    -------------------------------------------------------------------
    LamBert: hop 0.2 + rest 0.2 (one key press during the rest is remembered). Balls: hop 0.25 + rest 0.35.
    Wolfy: hop 0.25 + rest 0.25. Original-style feel: LamBert only slightly faster than the monsters.
-   These are the LEVEL 1 values: every later level multiplies them by 'speed' (0.99 per level, see section 14).
+   These are the ORIGINAL level 1 values. The game multiplies all of them by the single variable 'speed' (set in newLevel()): on level 1 it is LEVEL1_TIME = 1/0.7 = 1.43
+   (the owner found the game a little too fast, so level 1 is 30% slower than these numbers), and every later level is 0.99 times the previous one (see section 14).
 
    7b. SOUND
    ---------
@@ -205,7 +206,7 @@ html,body{touch-action:none;overscroll-behavior:none;-webkit-user-select:none;us
      for a plain flat green top (GRASS, #62d24a, thin dark outline) with the occasional daisy, and plain flat khaki when eaten.
    - LamBert: chubby and cute, white wool, dark face/ears/legs, big head, turns to face the way he hops (front or
      back view, left or right), stretches in the air, squashes on landing, ears flop. From behind, his body is
-     drawn over his head. Wolfy: lean, hungry, scary (long legs and snout, slanted brows, tongue and fang), turns
+     drawn over his head, and his little white tail shows at the bottom of his body, slightly to the side OPPOSITE to the way he faces. Wolfy: lean, hungry, scary (long legs and snout, slanted brows, tongue and fang), turns
      to face his way too. Red ball: glossy, no eyes, squashes when it bounces. The monsters' hop animations
      are stretch-and-squash only.
 
@@ -267,8 +268,10 @@ html,body{touch-action:none;overscroll-behavior:none;-webkit-user-select:none;us
    Why: the owner wants players to have a reason to keep playing and to survive (there is no quarter to lose), and to be curious what
    the higher levels hold. He has played to about level 60; typical games last 10 to 30 levels, sometimes 50 or 60.
    SPEED RAMP (built): each level takes 0.99 times as long as the previous one (SPEED_STEP; 1% faster: the owner found 2% too much; a
-   Tetris-like creep, barely noticeable at first). newLevel() sets 'speed' = max(MIN_SPEED, 0.99^(level-1)); MIN_SPEED is 0.35, reached
-   around level 105, so a hop never gets shorter than a few frames. 'speed' multiplies: LamBert's hop and his rest after landing (and his
+   Tetris-like creep, barely noticeable at first). newLevel() sets 'speed' = max(MIN_SPEED, LEVEL1_TIME * 0.99^(level-1)), ONE variable that controls the pace of every character and of
+   the balloon rides and ball drops (nothing sets a separate speed for individual characters, except that the angry costume of level 5 is
+   1.5 times faster than the others via enemySpeed()). LEVEL1_TIME = 1/0.7 makes level 1 30% slower than the original tuning (the owner found the
+   whole game a little too fast); MIN_SPEED is 0.35, reached around level 140, so a hop never gets shorter than a few frames. 'speed' multiplies: LamBert's hop and his rest after landing (and his
    little bump hop), the balls' and Wolfy's hops and rests, the time between balls dropping (SPAWN_EVERY and FIRST_SPAWN: otherwise the
    balls would clear the steps faster than new ones arrive and the board would empty out), and the balloon ride (which gets faster,
    not longer). It does NOT change: sounds, the costume's shaking (1.5 s) and the wool-pop animation, the pause after a death, or falling.
@@ -279,7 +282,7 @@ html,body{touch-action:none;overscroll-behavior:none;-webkit-user-select:none;us
    internal (SPECIALS) and are never shown to the player; newLevel() sets 'special' to the name (or 'unassigned' for a special level that
    has no feature yet, or null on an ordinary level). Levels between the specials are ordinary (only the speed ramp applies).
    If ideas run out, features can be COMBINED (the owner's example: N = 8 together with night mode).
-   The features (the owner's design). BUILT so far: 3, 5, 8, 13, 21 and 34 (marked BUILT below); the others are planned only:
+   The features (the owner's design). BUILT so far: 3, 5, 8, 13, 21, 34 and 55 (marked BUILT below); the others are planned only:
      3   blackBalls (BUILT): the red balls are glossy black (purple was rejected because it is the colour of Coily's egg in the original game;
          green would hide in the grass; blue would blend with the sky). They behave exactly like red balls except that whenever a ball
          is about to hop from a rear-most column on the right or left (a column with i = 0 or j = 0, the edge columns Wolfy can fall from)
@@ -291,30 +294,42 @@ html,body{touch-action:none;overscroll-behavior:none;-webkit-user-select:none;us
          as well as the usual growl just before it pops. At the bottom Wolfy pops out as usual. (The owner accepts that the shaking no longer
          warns the player that it is about to pop.)
      8   regrow (BUILT): eaten grass grows back in steps, in the order it was eaten. A patch eaten at time t (levelClock) sprouts a little
-         at t + 10 s (a few short green blades, a khaki-green top), grows more at t + 20 s, and is fully grown again at t + 30 s
-         (REGROW_TIMES, REGROW_LOOK; these are 'level 1 seconds', multiplied by 'speed', so they shorten on later levels in step with the
-         hops). Only fully regrown patches must be eaten again (+25 points each time) for the level to clear: a half-grown patch counts as
-         eaten, and is safe for Wolfy and the balls (they never care about grass). But if LamBert lands on a part-grown patch he eats it
-         too (+25 points) and it goes back to bare: he will eat any grass he finds, grown or not (landed()). A patch does not regrow while LamBert stands on it. A level
-         is cleared when no patch is fully grown at the moment LamBert lands. See eatenAt, growthOf(), regrowGrass(), tufts(..., grow).
+         at t + 7 s (a few short green blades, a khaki-olive top), grows more at t + 14 s, and is fully grown again at t + 21 s (REGROW_TIMES; the
+         owner found 10, 20, 30 too slow). The times are for level 1 and are multiplied by the speed ramp of later levels (rampSpeed(): 0.99 per level), but NOT by
+         the level 1 slow-down LEVEL1_TIME. A patch is DRAWN as bare, then 1/4 grown, then 1/2 grown, then fully grown (REGROW_LOOK = [0.25, 0.5]; at 2/3 it was too
+         hard to tell from a fully grown one, and only fully grown patches matter). Only fully regrown patches must be eaten again (+25 points each time) for
+         the level to clear: a part-grown patch counts as eaten, and is safe for Wolfy and the balls (they never care about grass). But if LamBert lands on a
+         part-grown patch he eats it too (+25 points) and it goes back to bare: he will eat any grass he finds, grown or not (landed()). A patch does not
+         regrow while LamBert stands on it. A level is cleared when no patch is fully grown at the moment LamBert lands. See eatenAt, growthOf(), regrowGrass(), tufts(..., grow).
      13  superWolfy (BUILT): when the costume pops, Wolfy goes berserk for TRANSFORM_TIME = 1 s: he stands still, grows from normal size to SUPER_SIZE = 1.7
          times bigger (drawn from his feet, see wolfySize()) while jerking around at weird, distorted angles (the pose changes every 55 ms: shifted,
          rotated, skewed and stretched about his middle; his eyes flicker red and yellow), and three growls overlap like a pack (the growl clip played
          three times at lower and lower pitch and a little later each time: SUPER_GROWLS, playClip(name, vol, rate, delay)). Afterwards he has evil red
-         eyes and can hop up SUPER_WOLFY_MAX_UP = 2 levels instead of 1 (wolfyUp(), used by his chase and wander logic). e.sup marks him.
+         eyes and can hop up SUPER_WOLFY_MAX_UP = 2 levels instead of 1 (wolfyUp(), used by his chase and wander logic). e.sup marks him. When he falls to his doom
+         his howl is played slower and lower (SUPER_HOWL_RATE = 0.78, sound 'superYelp'), because he is a bigger wolf.
          (The owner did not like an earlier version in which he devoured the wool; that was dropped.)
      21  bigBoard (BUILT): N = 8 instead of 6 (the owner first said 9, then chose 8; he expects it easy to play but time-consuming). newLevel()
          calls setBoardSize(), which sets N, A (the cube edge, smaller when N is bigger) and WALK_STEPS. The canvas width W does not depend
-         on N, so the screen does not change size; the cubes, LamBert and the monsters are simply drawn smaller (everything is sized from A).
+         on N, so the screen does not change size; the cubes, LamBert and the monsters are simply drawn smaller (everything is sized from A). This level has FOUR balloons,
+         two on each side (makeBalloons: yellow and orange on the left, pink and lavender on the right), at columns chosen at random with the usual pickFar
+         distribution, never two on the same column (a chosen column is removed from the list before the second pick).
      34  coins (BUILT): gold coins lie on the grass in plain view (spinning and bobbing, with a small shadow, drawn by drawCoin()). Each patch has a
-         20% chance of one (COIN_CHANCE; not on the patch LamBert starts on), worth 200 points (COIN_POINTS) when he lands on that patch, with a
-         two-note arcade 'ding' ('coin' sound) and a '+200' that floats up (coinTexts). Since he must land on every patch to clear the level, he
-         collects every coin by then unless he dies first, so on this level the coins are mostly a big score bonus (about 6 coins = 1200 points)
-         and a reason to hop confidently: the coins do not tempt him into danger by themselves. Possible change later: make them matter more.
-     55  night: night mode. A dark blue starry sky with a moon, dark bluish grass and rock. LamBert wears pyjamas and a night cap and
-         carries an old-fashioned chamberstick with a lit candle: the candle is the only light, so the nearby grass, rock and monsters
-         are lit in a warm pool around him and the rest of the board is dim. The flame flickers a little on every hop. If LamBert hops
-         over the edge to his doom, the candle goes out halfway down his fall. Wolfy's eyes glow, so he can be spotted in the dark.
+         20% chance of one (COIN_CHANCE; not on the patch LamBert starts on), and there are always at least 4 (MIN_COINS; makeCoins() adds some if the dice
+         give fewer: on average there are about 6). When he lands on a coin's patch he picks it up and scores 200, 300 or 500 points, chosen at random
+         at that moment (COIN_VALUES), so each pick-up is a small surprise: a two-note arcade 'ding' ('coin' sound, 30% quieter than at first) and a floating '+200' (or 300, 500)
+         (coinTexts). The coins have real THICKNESS: as one spins you see a front face, a darker back face and the milled edge between them (drawCoin()). Since he must land on every patch to clear the level, he collects every coin by then unless he dies first, so on this level the coins
+         are an easy score bonus. The owner decided NOT to add any risk to them.
+     55  night (BUILT): night mode. The sky is dark blue with twinkling stars, a moon and dim clouds (drawNightSky). The world (cubes, balloons, LamBert,
+         monsters) is drawn onto an offscreen canvas (nightCv; g is swapped for it while drawWorld() runs), darkened with NIGHT_DARKNESS everywhere except a
+         pool of warm light round the candle flame (radius NIGHT_LIGHT_RADIUS = 2.3 cube edges, 30% smaller than at first because it made the level too easy; the light flickers a little), and then copied to the screen, so
+         the sky itself is not darkened (drawNightWorld). LamBert wears blue and white striped pyjamas and a night cap with a pom-pom and carries an
+         old-fashioned chamberstick (a brass dish with a ring handle; CANDLE_SCALE = 1.2, 20% bigger than at first) holding a lit candle (drawPlayer: night, drawPajamas, drawCap, drawCandle).
+         The night cap's outline starts on the side he is not facing, so that it does not cross itself when he faces left. When he faces away from us the chamberstick is drawn
+         BEFORE his body, so his body hides part of it. The night clouds are opaque blue-grey circles (see-through circles looked lumpy where they overlapped).
+         The flame flickers on every hop (flameKick) and the candle is the only real light: the flame's screen position (candleXY) is the centre of
+         the light pool. If he falls off the structure the candle goes out halfway down his fall (fall.half; candleLit; a wisp of smoke follows) and
+         everything is dark until the next life (place() relights it). Wolfy's eyes glow (red for Super Wolfy) and show even in the dark
+         (drawWolfy(..., eyesOnly)). The score text is light coloured on this level. The look can be tuned with NIGHT_DARKNESS and NIGHT_LIGHT_RADIUS.
      89  birds: birds fly across the sky and pop the balloons (the owner liked the idea; the details are open: for example, a balloon
          that a bird pops is gone for the rest of the level, so the player gets few chances to escape; LamBert cannot be dropped while riding).
      144 wolfPack: no balls at all: every ball is replaced by a wolf-in-costume, and up to 3 Wolfys can be on the board at once (the rule
@@ -338,7 +353,8 @@ let N = NORMAL_N;                  // size of the big cube on THIS level (set by
 let WALK_STEPS = 100 * N * N * N;  // random-walk steps used to build each level
 const LIVES = 3;   // lives at the start, counting the one in play (the other 2 are shown as little lambs)
 
-const cv = document.getElementById('c'), g = cv.getContext('2d');
+const cv = document.getElementById('c'); let g = cv.getContext('2d');   // g is swapped for an offscreen canvas for a moment on the night level (see drawNightWorld)
+const mainCtx = g;
 const H = cv.height;   // the height is fixed; the width is worked out from it so the cube structure nearly fills the width
 let A = (H - 150) / (2 * N);       // cube edge in pixels (it gets smaller when N is bigger)
 const W = Math.round(0.866 * (H - 150) + 24); cv.width = W;   // canvas width = width of the cube structure plus a small margin. It does NOT depend on N (2 * N * 0.866 * A is the same for every N), so the screen keeps its size when N changes
@@ -351,13 +367,15 @@ let c, h, seen, pi, pj, hop = null, fall = null;
 let score = 0, lives = LIVES, level = 1, msg = '', pause = false, over = false;
 // ---- Level progression: the speed ramp and the special levels (see section 14 of the comment at the top) ----
 const SPEED_STEP = 0.99;   // each level takes 0.99 times as long as the one before it (1% faster). It scales the hops of LamBert and the monsters, their pauses after landing, the balloon ride, and how often balls drop. It does NOT scale sounds or the costume animation
-const MIN_SPEED = 0.35;    // 'speed' never goes below this (reached around level 105), so that a hop never gets shorter than a few frames
+const LEVEL1_TIME = 1 / 0.7;   // level 1 is 30% slower than it used to be (the whole game felt a little too fast): all times on level 1 are 1/0.7 = 1.43 times the original ones. Change this ONE number to make the whole game faster or slower
+const MIN_SPEED = 0.35;    // 'speed' never goes below this (reached around level 140), so that a hop never gets shorter than a few frames
 let speed = 1;             // how long things take on this level, as a fraction of level 1 (1 = level 1, smaller = faster); set by newLevel()
 // Special levels are the Fibonacci numbers starting at 3: 3, 5, 8, 13, 21, 34, 55, 89, 144, 233, ... The game never says so: players are meant to spot the pattern.
 // Each special level gets its own feature, named here (the names are internal and never shown to the player). A Fibonacci level with no name yet is 'unassigned'.
 const SPECIALS = {3: 'blackBalls', 5: 'angryCostume', 8: 'regrow', 13: 'superWolfy', 21: 'bigBoard', 34: 'coins', 55: 'night', 89: 'birds', 144: 'wolfPack', 233: 'rain'};
 const SPECIAL_LEVELS = new Set();
 for (let a = 3, b = 5; a < 1e6; [a, b] = [b, a + b]) SPECIAL_LEVELS.add(a);
+function rampSpeed() { return speed / LEVEL1_TIME; }   // 'speed' without the level 1 slow-down: 1 on level 1, 0.99 on level 2, and so on (used by the grass regrowth times, which the owner set separately)
 function specialFor(L) { return SPECIAL_LEVELS.has(L) ? (SPECIALS[L] || 'unassigned') : null; }
 let special = null;        // the special feature of the current level (a name from SPECIALS, or 'unassigned'), or null on an ordinary level; set by newLevel()
 let levelTimer = 0;        // the timer between 'Level clear!' and the next level (cancelled when the test menu jumps to another level)
@@ -384,7 +402,7 @@ function gen() {
 }
 
 function place() {            // drop onto the top cube of the rearmost stack
-  pi = 0; pj = 0; hop = null; fall = null; rest = 0; queued = null; ride = null; bump = null;
+  pi = 0; pj = 0; hop = null; fall = null; rest = 0; queued = null; ride = null; bump = null; candleLit = true; candleOutT = 0;
   facing = {away: false, right: true};
 }
 // A level is finishable if, for every pair of columns, one can be reached from the other
@@ -421,26 +439,34 @@ const STRANDED_EXTRA_HOPS = 7;   // a stranded Wolfy hops (the number of columns
 const SPAWN_EVERY = 4;       // seconds between new balls on level 1 (later levels multiply it by 'speed', so the balls arrive as fast as they hop and the board does not empty out)
 const FIRST_SPAWN = 3;       // seconds from the start of a level (or of a new life) to the first ball, also multiplied by 'speed'
 const MAX_ENEMIES = 3;
-// Special level 34 ('coins'): gold coins lie on the grass in plain view. Each patch (except the one LamBert starts on) has a COIN_CHANCE chance of one, worth COIN_POINTS
-// when LamBert lands on that patch (which he must do anyway to eat it, so every coin is collected by the time the level is cleared, unless he dies first).
-const COIN_CHANCE = 0.20, COIN_POINTS = 200;
+// Special level 34 ('coins'): gold coins lie on the grass in plain view. Each patch (except the one LamBert starts on) has a COIN_CHANCE chance of one, worth 200, 300 or 500 points
+// when LamBert lands on that patch (which he must do anyway to eat it, so every coin is collected by the time the level is cleared, unless he dies first). There are always at least MIN_COINS coins.
+// Special level 55 ('night'): the world is dark except for the pool of light round LamBert's candle. NIGHT_DARKNESS: how dark it is away from the light (0 to 1); NIGHT_LIGHT_RADIUS: the
+// radius of the light in cube edges (A).
+const NIGHT_DARKNESS = 0.82, NIGHT_LIGHT_RADIUS = 2.3, CANDLE_SCALE = 1.2;   // (the light was 3.3 cube edges across at first: 30% smaller makes the level harder; CANDLE_SCALE: the size of the chamberstick compared with LamBert)
+let candleLit = true;                  // false after the candle goes out halfway down when LamBert falls
+let candleOutT = 0;                    // seconds since it went out (for the wisp of smoke)
+let flameKick = 0;                     // 1 just after a hop starts, then fades to 0: how hard the flame flickers
+let candleXY = null;                   // where the flame is on the screen this frame (set by drawPlayer), or null
+let nightCv = null;                    // an offscreen canvas that the world is drawn on at night, so that only the world (not the sky) is darkened
+const COIN_CHANCE = 0.20, MIN_COINS = 4, COIN_VALUES = [200, 300, 500];   // each coin's value is picked at random from COIN_VALUES at the moment LamBert picks it up (a surprise)
 let coins = null;                      // coins[i][j] = true while a coin lies on that patch (null on every level except 34)
 let coinTexts = [];                    // the '+200' texts that float up when a coin is collected: {x, y, t (0 to 1)}
-// Special level 8 ('regrow'): eaten grass grows back in steps. A patch that was eaten at time t (levelClock) sprouts a little at t + 10 s, grows more at t + 20 s and is fully
-// grown again (and must be eaten again to clear the level) at t + 30 s. The times are 'level 1 seconds': they are multiplied by 'speed', so later levels regrow faster, in step
-// with the faster hops. Patches regrow in the order they were eaten (they all take the same time). Wolfy and the balls never care about grass. A patch cannot regrow under LamBert.
-const REGROW_TIMES = [10, 20, 30];     // seconds after eating: first sprout, more growth, fully grown again
-const REGROW_LOOK = [0.3, 0.65];       // how grown a patch looks (0 = just eaten, 1 = fully grown) after the first and after the second time
+// Special level 8 ('regrow'): eaten grass grows back in steps. A patch that was eaten at time t (levelClock) sprouts a little at t + 7 s, grows more at t + 14 s and is fully
+// grown again (and must be eaten again to clear the level) at t + 21 s. These times apply to level 1; they are multiplied by the speed ramp (0.99 per level: see rampSpeed()), so later levels regrow faster, in step
+// with the faster hops (but NOT by the slow-down of level 1 itself: LEVEL1_TIME). Patches regrow in the order they were eaten (they all take the same time). Wolfy and the balls never care about grass. A patch cannot regrow under LamBert.
+const REGROW_TIMES = [7, 14, 21];      // seconds after eating: first sprout, more growth, fully grown again (they were 10, 20, 30: the owner found that too slow)
+const REGROW_LOOK = [0.25, 0.5];       // how grown a patch looks (0 = just eaten, 1 = fully grown) after the first and after the second time: bare, 1/4, 1/2, full. (A patch that is 2/3 grown used to look too much like a full one, and it matters which are full)
 let levelClock = 0;                    // seconds since this level began (it stops while paused, frozen after a hit, and so on)
 let eatenAt = [];                      // eatenAt[i][j] = levelClock when the patch was eaten, or null if it has not been eaten (or has grown back)
 function growthOf(i, j) {              // how grown back an eaten patch looks: 0 = bare, up to REGROW_LOOK[1] (it turns into a fully grown patch, seen = false, at the third time)
   if (special !== 'regrow' || eatenAt[i][j] === null) return 0;
-  const age = (levelClock - eatenAt[i][j]) / speed;
+  const age = (levelClock - eatenAt[i][j]) / rampSpeed();
   return age < REGROW_TIMES[0] ? 0 : age < REGROW_TIMES[1] ? REGROW_LOOK[0] : REGROW_LOOK[1];
 }
 function regrowGrass() {
   for (let i = 0; i < N; i++) for (let j = 0; j < N; j++)
-    if (seen[i][j] && eatenAt[i][j] !== null && (levelClock - eatenAt[i][j]) / speed >= REGROW_TIMES[2] && !(i === pi && j === pj)) { seen[i][j] = false; eatenAt[i][j] = null; }
+    if (seen[i][j] && eatenAt[i][j] !== null && (levelClock - eatenAt[i][j]) / rampSpeed() >= REGROW_TIMES[2] && !(i === pi && j === pj)) { seen[i][j] = false; eatenAt[i][j] = null; }
 }
 function mixHex(a, b, t) {             // a colour t of the way from #rrggbb a to #rrggbb b
   const ch = k => Math.round(parseInt(a.substr(1 + 2 * k, 2), 16) * (1 - t) + parseInt(b.substr(1 + 2 * k, 2), 16) * t);
@@ -453,6 +479,7 @@ const WOLFY_MAX_UP = 1;      // highest hop up that Wolfy can make (LamBert's li
 // Special level 13 ('superWolfy'): when the costume pops Wolfy goes berserk and becomes SUPER WOLFY: SUPER_SIZE times bigger, with evil red eyes, and he can hop up SUPER_WOLFY_MAX_UP levels.
 const SUPER_WOLFY_MAX_UP = 2, SUPER_SIZE = 1.7, TRANSFORM_TIME = 1.0;   // TRANSFORM_TIME: seconds Super Wolfy spends going crazy while he grows (he stands still)
 const SUPER_GROWLS = [[1, 0], [0.82, 0.1], [0.66, 0.3]];   // [playback rate, delay in seconds] of the three overlapping growls when Super Wolfy appears
+const SUPER_HOWL_RATE = 0.78;   // Super Wolfy's howl when he falls is played at this speed (lower pitch than a normal Wolfy's, because he is bigger)
 function wolfyUp() { return special === 'superWolfy' ? SUPER_WOLFY_MAX_UP : WOLFY_MAX_UP; }   // how high Wolfy can hop up on this level
 let enemies = [], spawnT = 3;
 const DIRS = [[1, 0], [-1, 0], [0, 1], [0, -1]], FWD = [[1, 0], [0, 1]];   // FWD = toward the viewer
@@ -672,7 +699,7 @@ function updateEnemies(dt) {
       e.hp.t += dt / (ENEMY_HOP * enemySpeed(e));
       if (e.hp.t >= 1) {
         if (e.hp.ok) { e.i = e.hp.ti; e.j = e.hp.tj; e.hp = null; arrived(e); }
-        else { const p = hopPos(e.hp, 1); e.fall = {x: p[0], y: p[1], v: 0, back: e.hp.ti < 0 || e.hp.tj < 0}; e.hp = null; if (e.kind === 'wolfy') sound('yelp'); }
+        else { const p = hopPos(e.hp, 1); e.fall = {x: p[0], y: p[1], v: 0, back: e.hp.ti < 0 || e.hp.tj < 0}; e.hp = null; if (e.kind === 'wolfy') sound(e.sup ? 'superYelp' : 'yelp'); }
       }
     } else if (e.hatch > 0) {
       e.hatch -= dt;
@@ -704,7 +731,7 @@ function wolfySize(e) {   // Super Wolfy grows from 1 to SUPER_SIZE while he goe
   if (!e.sup) return 1;
   return e.pop > 0 ? 1 + (SUPER_SIZE - 1) * (1 - e.pop / e.popTime) : SUPER_SIZE;
 }
-function drawWolfy(x, y, e) {   // (x, y) is the point where his feet touch
+function drawWolfy(x, y, e, eyesOnly) {   // eyesOnly: draw just the glowing eyes (on the night level, after the world has been darkened)   // (x, y) is the point where his feet touch
   const f = e.face || {away: false, right: true}, dx = f.right ? 1 : -1, away = f.away;
   const r = A * .5, FUR = '#7d8590', DARKF = '#4b525b', LIGHT = '#dfe3e8', PINK = '#e8a0ae';
   let stretch = 0, lean = 0;
@@ -719,7 +746,7 @@ function drawWolfy(x, y, e) {   // (x, y) is the point where his feet touch
     g.translate(0, cy); g.rotate(n(3) * 1.3 * d); g.transform(1, 0, n(4) * 1.1 * d, 1, 0, 0); g.scale(1 + n(5) * .7 * d, 1 + n(6) * .5 * d); g.translate(0, -cy);
   }
   g.fillStyle = DARKF;   // legs
-  for (const s of [-1, 1]) { g.beginPath(); g.ellipse(s * r * .28 + dx * r * .08, -r * .38, r * .1, r * .38, 0, 0, 7); g.fill(); }   // long thin legs
+  if (!eyesOnly) for (const s of [-1, 1]) { g.beginPath(); g.ellipse(s * r * .28 + dx * r * .08, -r * .38, r * .1, r * .38, 0, 0, 7); g.fill(); }   // long thin legs
   const by = -r * 1.15;   // centre of the body
   const body = () => {
     g.beginPath(); g.ellipse(0, by, r * .58, r * .95, 0, 0, 7); g.fillStyle = FUR; g.fill();
@@ -733,6 +760,18 @@ function drawWolfy(x, y, e) {   // (x, y) is the point where his feet touch
     g.restore();
   };
   const hx = dx * r * .22, hy = by - r * (away ? .95 : .6), hr = r * .55;   // head (higher on screen when seen from behind)
+  const eyes = glow => {   // narrow slanted eyes with pupils (they glow on the night level)
+    const ex = hx + dx * hr * .15, col = e.sup && !(berserk && Math.floor(performance.now() / 55) % 2) ? '#ff1a1a' : '#ffd23f';   // (the eyes flicker between red and yellow while he is berserk)
+    g.strokeStyle = DARKF; g.lineWidth = Math.max(1.5, hr * .12);
+    if (glow) { g.shadowColor = col; g.shadowBlur = 14; }
+    for (const s of [-1, 1]) {
+      const X = ex + s * hr * .38, Y = hy - hr * .15;
+      g.beginPath(); g.ellipse(X, Y, hr * .2, hr * .12, 0, 0, 7); g.fillStyle = col; g.fill();
+      blob(X + dx * hr * .05, Y, hr * .07, e.sup ? '#4a0000' : '#1b1620');   // pupil
+      if (!glow) { g.beginPath(); g.moveTo(X - s * hr * .24, Y - hr * .08); g.lineTo(X + s * hr * .24, Y - hr * .32); g.stroke(); }   // slanted brow
+    }
+    g.shadowBlur = 0;
+  };
   const head = () => {
     for (const s of [-1, 1]) {   // pointed ears
       const ex = hx + s * hr * .6, ey = hy - hr * .55;
@@ -746,16 +785,11 @@ function drawWolfy(x, y, e) {   // (x, y) is the point where his feet touch
       blob(hx + dx * hr * 1.15, hy + hr * .22, hr * .11, '#1b1620');   // nose
       g.beginPath(); g.ellipse(hx + dx * hr * .8, hy + hr * .62, hr * .1, hr * .22, 0, 0, 7); g.fillStyle = PINK; g.fill();   // tongue hanging out: he is hungry
       g.beginPath(); g.moveTo(hx + dx * hr * .95, hy + hr * .5); g.lineTo(hx + dx * hr * 1.05, hy + hr * .75); g.lineTo(hx + dx * hr * 1.13, hy + hr * .5); g.closePath(); g.fillStyle = '#ffffff'; g.fill();   // fang
-      const ex = hx + dx * hr * .15;
-      g.strokeStyle = DARKF; g.lineWidth = Math.max(1.5, hr * .12);
-      for (const s of [-1, 1]) {
-        const X = ex + s * hr * .38, Y = hy - hr * .15;
-        g.beginPath(); g.ellipse(X, Y, hr * .2, hr * .12, 0, 0, 7); g.fillStyle = e.sup && !(berserk && Math.floor(performance.now() / 55) % 2) ? '#ff1a1a' : '#ffd23f'; g.fill();   // (the eyes flicker between red and yellow while he is berserk) blob(X + dx * hr * .05, Y, hr * .07, e.sup ? '#4a0000' : '#1b1620');   // narrow eye (evil red for Super Wolfy)
-        g.beginPath(); g.moveTo(X - s * hr * .24, Y - hr * .08); g.lineTo(X + s * hr * .24, Y - hr * .32); g.stroke();   // slanted brow
-      }
+      eyes(false);
     }
   };
-  if (away) { head(); body(); tail(); } else { tail(); body(); head(); }   // from behind the body is nearer than the head
+  if (eyesOnly) { if (!away) eyes(true); }
+  else if (away) { head(); body(); tail(); } else { tail(); body(); head(); }   // from behind the body is nearer than the head
   g.restore();
 }
 
@@ -831,12 +865,19 @@ function pickFar(list) {
   return list[list.length - 1];
 }
 
-function makeBalloons() {
+const LEFT_BALLOONS = [['#ffd84a', '#d99a00'], ['#ff9a3c', '#c96a00']], RIGHT_BALLOONS = [['#ff8fc0', '#d6407f'], ['#b79cff', '#7a56d6']];   // [colour, darker colour]: yellow and orange on the left, pink and lavender on the right
+function makeBalloons() {   // one balloon on each side (two on each side on the big board of level 21), each at a random column chosen by pickFar, never two on the same column
   balloons = [];
-  const left = [], right = [];
+  const left = [], right = [], perSide = special === 'bigBoard' ? 2 : 1;
   for (let k = 1; k < N; k++) { if (h[0][k] > 0) left.push(k); if (h[k][0] > 0) right.push(k); }
-  if (left.length) balloons.push({i: 0, j: pickFar(left), dir: [-1, 0], color: '#ffd84a', dark: '#d99a00'});    // yellow; reached by hopping up-left
-  if (right.length) balloons.push({i: pickFar(right), j: 0, dir: [0, -1], color: '#ff8fc0', dark: '#d6407f'});  // pink; reached by hopping up-right
+  for (let n = 0; n < perSide && left.length; n++) {   // yellow (then orange); reached by hopping up-left
+    const k = pickFar(left); left.splice(left.indexOf(k), 1);
+    balloons.push({i: 0, j: k, dir: [-1, 0], color: LEFT_BALLOONS[n][0], dark: LEFT_BALLOONS[n][1]});
+  }
+  for (let n = 0; n < perSide && right.length; n++) {   // pink (then lavender); reached by hopping up-right
+    const k = pickFar(right); right.splice(right.indexOf(k), 1);
+    balloons.push({i: k, j: 0, dir: [0, -1], color: RIGHT_BALLOONS[n][0], dark: RIGHT_BALLOONS[n][1]});
+  }
 }
 
 function balloonPos(d) {   // where LamBert's feet are while he hangs on this balloon's string
@@ -903,9 +944,9 @@ function drawPops() {   // bits of a burst balloon flying outward
 }
 
 function newLevel() {
-  speed = Math.max(MIN_SPEED, Math.pow(SPEED_STEP, level - 1)); special = specialFor(level); setBoardSize(special === 'bigBoard' ? BIG_N : NORMAL_N); syncLevelMenu();
+  speed = Math.max(MIN_SPEED, LEVEL1_TIME * Math.pow(SPEED_STEP, level - 1)); special = specialFor(level); setBoardSize(special === 'bigBoard' ? BIG_N : NORMAL_N); syncLevelMenu();
   do { gen(); } while (!solvable()); eatenAt = h.map(r => r.map(() => null)); levelClock = 0; coinTexts = [];
-  coins = special === 'coins' ? h.map((r, i) => r.map((hv, j) => hv > 0 && !(i === 0 && j === 0) && Math.random() < COIN_CHANCE)) : null; levelSeed = Math.random() * 1000; makeBalloons(); makeCracks(); pops = []; enemies = []; spawnT = FIRST_SPAWN * speed; place(); pause = false; }
+  coins = null; if (special === 'coins') makeCoins(); levelSeed = Math.random() * 1000; makeBalloons(); makeCracks(); pops = []; enemies = []; spawnT = FIRST_SPAWN * speed; place(); pause = false; }
 
 const LAMBERT_HOP = 0.2, LAMBERT_REST = 0.2;   // hop time and pause after landing, in seconds
 let rest = 0, queued = null, ride = null, balloons = [];
@@ -926,7 +967,7 @@ function move(di, dj) {
     return;
   }
   const balloon = balloons.find(d => d.i === pi && d.j === pj && d.dir[0] === di && d.dir[1] === dj);
-  hop = {fi: pi, fj: pj, ti: ni, tj: nj, ok, t: 0, balloon, back: !balloon && (ni < 0 || nj < 0)};
+  hop = {fi: pi, fj: pj, ti: ni, tj: nj, ok, t: 0, balloon, back: !balloon && (ni < 0 || nj < 0)}; flameKick = 1;   // (the candle flame flickers on every hop)
   facing = {away: di < 0 || dj < 0, right: dj < 0 || di > 0};   // he turns to face the way he hops
   sound('hop');
 }
@@ -938,11 +979,12 @@ function hopPos(p, t) {
 }
 
 function landed() {
+  flameKick = Math.max(flameKick, .6);
   if (enemies.some(e => !e.hp && !e.fall && !e.drop && e.i === pi && e.j === pj)) { die(); return; }
   if (!seen[pi][pj]) { seen[pi][pj] = true; eatenAt[pi][pj] = levelClock; addScore(GRASS_POINTS); }
   if (coins && coins[pi][pj]) {   // special level 34: he picks up the coin on this patch
-    coins[pi][pj] = false; addScore(COIN_POINTS); sound('coin');
-    const q = P(pi + .5, pj + .5, h[pi][pj]); coinTexts.push({x: q[0], y: q[1] - A * .9, t: 0});
+    coins[pi][pj] = false; const value = COIN_VALUES[Math.random() * COIN_VALUES.length | 0]; addScore(value); sound('coin');
+    const q = P(pi + .5, pj + .5, h[pi][pj]); coinTexts.push({x: q[0], y: q[1] - A * .9, t: 0, v: value});
   }
   if (seen[pi][pj] && growthOf(pi, pj) > 0) { eatenAt[pi][pj] = levelClock; addScore(GRASS_POINTS); }   // special level 8: he eats grass that has only partly grown back too, and it goes back to bare
   if (seen.every((r, i) => r.every((s, j) => s || h[i][j] === 0))) {
@@ -962,6 +1004,8 @@ function update(dt) {
     return;
   }
   levelClock += dt;
+  flameKick = Math.max(0, flameKick - dt * 3);
+  if (!candleLit) candleOutT += dt; else if (special === 'night' && fall && fall.y >= fall.half) { candleLit = false; candleOutT = 0; }   // the candle goes out halfway down
   for (const c of coinTexts) c.t += dt / .9;
   coinTexts = coinTexts.filter(c => c.t < 1);
   if (special === 'regrow' && !pause) regrowGrass();
@@ -974,7 +1018,7 @@ function update(dt) {
     if (hop.t >= 1) {
       if (hop.balloon) { startRide(hop.balloon); hop = null; sound('grab'); }
       else if (hop.ok) { pi = hop.ti; pj = hop.tj; hop = null; rest = LAMBERT_REST * speed; landed(); }
-      else { const p = hopPos(hop, 1); fall = {x: p[0], y: p[1], v: 0, back: hop.back}; hop = null; sound('fall'); }
+      else { const p = hopPos(hop, 1); fall = {x: p[0], y: p[1], v: 0, back: hop.back, half: p[1] + (H + 60 - p[1]) / 2}; hop = null; sound('fall'); }   // half: the height at which the night candle goes out
     }
   } else if (fall) {
     fall.v += 2400 * dt; fall.y += fall.v * dt;
@@ -1004,13 +1048,50 @@ const hh = (i, j, k, s) => { const x = Math.sin(i * 127.1 + j * 311.7 + k * 74.7
 
 const SKY = g.createLinearGradient(0, 0, 0, H);
 SKY.addColorStop(0, '#8cc6f2'); SKY.addColorStop(1, '#b9dcf7');
-function cloud(x, y, s) {
-  g.fillStyle = 'rgba(255,255,255,.92)';
+function cloud(x, y, s, color) {   // a cloud is a few overlapping circles; color (optional) must be OPAQUE, or the overlaps show through
+  g.fillStyle = color || 'rgba(255,255,255,.92)';
   for (const [dx, dy, r] of [[-28, 6, 18], [-8, -6, 24], [18, -2, 21], [38, 8, 15], [4, 12, 20]]) {
     g.beginPath(); g.arc(x + dx * s, y + dy * s, r * s, 0, 7); g.fill();
   }
 }
+function drawNightSky() {   // a dark blue sky with twinkling stars, a moon and dim clouds
+  const gr = g.createLinearGradient(0, 0, 0, H); gr.addColorStop(0, '#070d2e'); gr.addColorStop(1, '#25417f');
+  g.fillStyle = gr; g.fillRect(0, 0, W, H);
+  const t = performance.now() / 1000;
+  g.fillStyle = '#ffffff';
+  for (let k = 0; k < 80; k++) {
+    g.globalAlpha = .55 + .45 * Math.sin(t * 1.5 + k * 2.1);
+    g.beginPath(); g.arc(hh(k, 1, 0, 50) * W, hh(k, 2, 0, 51) * H * .8, .8 + hh(k, 3, 0, 52) * 1.5, 0, 7); g.fill();
+  }
+  g.globalAlpha = 1;
+  const mx = W * .42, my = 56, mr = 22;   // the moon
+  const glow = g.createRadialGradient(mx, my, mr * .8, mx, my, mr * 2.6); glow.addColorStop(0, 'rgba(255,248,200,.35)'); glow.addColorStop(1, 'rgba(255,248,200,0)');
+  g.fillStyle = glow; g.beginPath(); g.arc(mx, my, mr * 2.6, 0, 7); g.fill();
+  g.fillStyle = '#fff6cf'; g.beginPath(); g.arc(mx, my, mr, 0, 7); g.fill();
+  g.fillStyle = '#e3d79c'; for (const [cx, cy, cr] of [[-.35, -.2, .22], [.3, .15, .28], [-.1, .5, .15]]) { g.beginPath(); g.arc(mx + cx * mr, my + cy * mr, cr * mr, 0, 7); g.fill(); }
+  cloud(W * .2, 170, 1, '#46558a'); cloud(W * .82, 250, 1.15, '#46558a');   // night clouds: opaque blue-grey (see-through circles would look lumpy where they overlap)
+}
+function drawNightWorld() {   // draws the world on an offscreen canvas, darkens it except for a pool of warm light round the candle, and puts it on the screen
+  if (!nightCv) { nightCv = document.createElement('canvas'); nightCv.width = W; nightCv.height = H; }
+  const nc = nightCv.getContext('2d'); nc.clearRect(0, 0, W, H);
+  g = nc;
+  try { drawWorld(); } finally { g = mainCtx; }
+  const dark = 'rgba(2,5,25,', t = performance.now() / 1000;
+  nc.globalCompositeOperation = 'source-atop';   // paint only where the world has been drawn: the sky stays as it is
+  if (candleXY && candleLit) {
+    const [cx, cy] = candleXY, R = A * NIGHT_LIGHT_RADIUS * (1 + .02 * Math.sin(t * 17) + .015 * Math.sin(t * 29) + flameKick * .05 * Math.sin(t * 50));   // the light flickers a little
+    const gr = nc.createRadialGradient(cx, cy, R * .1, cx, cy, R);
+    gr.addColorStop(0, dark + '0)'); gr.addColorStop(.5, dark + NIGHT_DARKNESS * .3 + ')'); gr.addColorStop(1, dark + NIGHT_DARKNESS + ')');
+    nc.fillStyle = gr; nc.fillRect(0, 0, W, H);
+    const wg = nc.createRadialGradient(cx, cy, 0, cx, cy, R * .9); wg.addColorStop(0, 'rgba(255,170,60,.24)'); wg.addColorStop(1, 'rgba(255,170,60,0)');
+    nc.fillStyle = wg; nc.fillRect(0, 0, W, H);   // a warm tint
+  } else { nc.fillStyle = dark + NIGHT_DARKNESS + ')'; nc.fillRect(0, 0, W, H); }   // the candle is out (or he is not on the screen): everything is dark
+  nc.globalCompositeOperation = 'source-over';
+  g.drawImage(nightCv, 0, 0);
+  for (const e of enemies) if (e.kind === 'wolfy' && !e.fall) { const q = enemyPos(e); drawWolfy(q[0], q[1], e, true); }   // Wolfy's eyes glow in the dark
+}
 function drawSky() {
+  if (special === 'night') { drawNightSky(); return; }
   g.fillStyle = SKY; g.fillRect(0, 0, W, H);
   cloud(W * .2, 170, 1); cloud(W * .82, 250, 1.15);   // two still clouds (the cube structure may partly cover them)
 }
@@ -1057,23 +1138,36 @@ function tufts(i, j, z, eaten, grow) {   // little tufts of grass blades on top 
   }
   g.lineCap = 'butt'; g.lineWidth = 1; g.strokeStyle = OUTLINE;   // put back what drawCubes() uses for the rock outlines
 }
-function drawCoin(i, j, z) {   // a gold coin standing on edge in the middle of the patch, spinning and bobbing so that it catches the eye
+function makeCoins() {   // each patch except the starting one has a COIN_CHANCE chance of a coin, and there are always at least MIN_COINS
+  const cells = [];
+  for (let i = 0; i < N; i++) for (let j = 0; j < N; j++) if (h[i][j] > 0 && !(i === 0 && j === 0)) cells.push([i, j]);
+  coins = h.map(r => r.map(() => false));
+  let n = 0;
+  for (const [i, j] of cells) if (Math.random() < COIN_CHANCE) { coins[i][j] = true; n++; }
+  while (n < MIN_COINS && n < cells.length) { const [i, j] = cells[Math.random() * cells.length | 0]; if (!coins[i][j]) { coins[i][j] = true; n++; } }
+}
+function drawCoin(i, j, z) {   // a gold coin standing on edge in the middle of the patch, spinning and bobbing so that it catches the eye. It has a THICK edge: seen
+  // turned, it shows a face (a bright ellipse), a darker back face behind it, and the edge band that joins them (the shape is the hull of the two ellipses)
   const q = P(i + .5, j + .5, z), t = performance.now() / 1000 + hh(i, j, 0, 40) * 6.3;
-  const rr = A * .24, wx = Math.max(.12, Math.abs(Math.cos(t * 2.6))), cy = q[1] - rr * 1.5 - Math.abs(Math.sin(t * 1.7)) * A * .06;
+  const rr = A * .24, th = rr * .3, ang = t * 2.6, c = Math.cos(ang), sn = Math.sin(ang), a = rr * Math.abs(c), d = th * sn;   // a: half-width of a face; d: sideways shift of the back face
+  const cy = q[1] - rr * 1.5 - Math.abs(Math.sin(t * 1.7)) * A * .06;
   g.save(); g.translate(q[0], cy);
-  g.fillStyle = 'rgba(0,0,0,.18)'; g.beginPath(); g.ellipse(0, rr * 1.5, rr * .8, rr * .3, 0, 0, 7); g.fill();   // its shadow on the grass
-  g.scale(wx, 1);   // spinning around the vertical axis: it looks thin when it is edge-on
-  const gr = g.createRadialGradient(-rr * .3, -rr * .3, rr * .1, 0, 0, rr);
+  g.fillStyle = 'rgba(0,0,0,.18)'; g.beginPath(); g.ellipse(0, rr * 1.5, rr * .8 + Math.abs(d) / 2, rr * .3, 0, 0, 7); g.fill();   // its shadow on the grass
+  const x1 = -d / 2, x2 = d / 2;   // centres of the front face and the back face
+  g.fillStyle = '#b07a00'; g.beginPath(); g.ellipse(x2, 0, Math.max(a, .5), rr, 0, 0, 7); g.fill();   // the back face (dark)
+  g.fillStyle = '#c98d00'; g.fillRect(Math.min(x1, x2), -rr, Math.abs(d), rr * 2);   // the edge between the faces
+  g.strokeStyle = 'rgba(120,75,0,.6)'; g.lineWidth = 1; for (let k = 1; k < 4; k++) { const xx = Math.min(x1, x2) + Math.abs(d) * k / 4; g.beginPath(); g.moveTo(xx, -rr); g.lineTo(xx, rr); g.stroke(); }   // the milled edge
+  const gr = g.createRadialGradient(x1 - a * .3, -rr * .3, rr * .1, x1, 0, rr);
   gr.addColorStop(0, '#fff3a0'); gr.addColorStop(.55, '#ffd21f'); gr.addColorStop(1, '#c98d00');
-  g.beginPath(); g.arc(0, 0, rr, 0, 7); g.fillStyle = gr; g.fill(); g.lineWidth = 1.5; g.strokeStyle = '#8a5a00'; g.stroke();
-  g.beginPath(); g.arc(0, 0, rr * .62, 0, 7); g.strokeStyle = 'rgba(138,90,0,.55)'; g.stroke();   // the rim of the coin
+  g.beginPath(); g.ellipse(x1, 0, Math.max(a, .5), rr, 0, 0, 7); g.fillStyle = gr; g.fill(); g.lineWidth = 1.5; g.strokeStyle = '#8a5a00'; g.stroke();   // the front face
+  g.beginPath(); g.ellipse(x1, 0, Math.max(a * .62, .4), rr * .62, 0, 0, 7); g.strokeStyle = 'rgba(138,90,0,.55)'; g.stroke();   // the rim of the coin
   g.restore();
 }
 function drawCoinTexts() {   // '+200' floating up and fading where a coin was picked up
   g.save(); g.textAlign = 'center'; g.font = 'bold 22px -apple-system,Helvetica,Arial,sans-serif'; g.lineWidth = 4; g.lineJoin = 'round';
   for (const c of coinTexts) {
     g.globalAlpha = Math.max(0, 1 - c.t * c.t); const y = c.y - c.t * A * 1.1;
-    g.strokeStyle = '#8a5a00'; g.strokeText('+' + COIN_POINTS, c.x, y); g.fillStyle = '#ffe066'; g.fillText('+' + COIN_POINTS, c.x, y);
+    g.strokeStyle = '#8a5a00'; g.strokeText('+' + c.v, c.x, y); g.fillStyle = '#ffe066'; g.fillText('+' + c.v, c.x, y);
   }
   g.restore();
 }
@@ -1125,9 +1219,12 @@ function drawPlayer(x, y, still) {   // (x, y) is the point where his feet touch
   g.fillStyle = DARK;   // legs
   for (const s of [-1, 1]) { g.beginPath(); g.ellipse(s * r * .34 + dx * r * .08, -r * .3, r * .15, r * .3, 0, 0, 7); g.fill(); }
   const by = -r * .98;   // centre of the woolly body
+  const BLOBS = [[-.62, .1, .5], [.62, .1, .5], [0, .35, .62], [-.45, -.4, .5], [.45, -.4, .5], [0, 0, .85]];   // the puffs of wool that make his body
+  const night = special === 'night' && !still;   // on the night level he wears pyjamas and a night cap and carries a candle
   const drawBody = () => {
-    for (const [px, py, pr] of [[-.62, .1, .5], [.62, .1, .5], [0, .35, .62], [-.45, -.4, .5], [.45, -.4, .5], [0, 0, .85]]) blob(px * r * .92, by + py * r * .92, pr * r * .92, WOOL, OUT);
-    if (away) blob(dx * r * .1, by + r * .5, r * .26, '#ffffff', '#b9aebf');   // little tail, seen from behind
+    for (const [px, py, pr] of BLOBS) blob(px * r * .92, by + py * r * .92, pr * r * .92, WOOL, OUT);
+    if (night) drawPajamas();   // (on the night level the pyjamas go over the wool, but under the tail)
+    if (away) blob(-dx * r * .3, by + r * .5, r * .26, '#ffffff', '#b9aebf');   // little tail, seen from behind: slightly to the side OPPOSITE to the way he faces (it was on the same side, which looked wrong)
   };
   const hx = dx * r * .2, hy = by - r * (away ? .75 : .3), hr = r * .7;   // big round head (higher up on screen when seen from behind, since it is farther away)
   const drawHead = () => {
@@ -1150,6 +1247,46 @@ function drawPlayer(x, y, still) {   // (x, y) is the point where his feet touch
     blob(hx + dx * hr * .22, hy + hr * .3, hr * .1, PINK);                                   // nose
   }
   };
+  const drawPajamas = () => {   // blue and white striped pyjamas over the woolly body (the wool outline stays fluffy)
+    g.save(); g.beginPath();
+    for (const [px, py, pr] of BLOBS) { g.moveTo(px * r * .92 + pr * r * .92, by + py * r * .92); g.arc(px * r * .92, by + py * r * .92, pr * r * .92, 0, 7); }
+    g.strokeStyle = '#3f55a8'; g.lineWidth = 3; g.stroke();   // the outline is drawn first: only its outer half stays visible, because the stripes are painted over the inner half
+    g.clip();
+    g.fillStyle = '#6f8fe8'; g.fillRect(-r * 2, by - r * 2, r * 4, r * 4);
+    g.fillStyle = '#e9efff'; for (let sx = -r * 1.7; sx < r * 1.7; sx += r * .42) g.fillRect(sx, by - r * 2, r * .17, r * 4);
+    g.restore();
+  };
+  const drawCap = () => {   // a floppy night cap with a white band and a pom-pom that droops to the side he faces
+    // (the cap starts on the side he is NOT facing and ends on the side he faces, so the outline never crosses itself when he faces left)
+    g.beginPath(); g.moveTo(hx - dx * hr * .95, hy - hr * .4);
+    g.quadraticCurveTo(hx - dx * hr * .9, hy - hr * 1.6, hx + dx * hr * .1, hy - hr * 1.85);
+    g.quadraticCurveTo(hx + dx * hr * 1.3, hy - hr * 2.1, hx + dx * hr * 1.75, hy - hr * 1.0);
+    g.quadraticCurveTo(hx + dx * hr * .9, hy - hr * 1.2, hx + dx * hr * .95, hy - hr * .4);
+    g.closePath(); g.fillStyle = '#5b7be0'; g.fill(); g.lineWidth = 1.5; g.strokeStyle = '#2f46a3'; g.stroke();
+    g.beginPath(); g.ellipse(hx, hy - hr * .42, hr * .98, hr * .2, 0, 0, 7); g.fillStyle = '#ffffff'; g.fill(); g.strokeStyle = OUT; g.stroke();   // the band
+    blob(hx + dx * hr * 1.78, hy - hr * .95, hr * .24, '#ffffff', OUT);   // the pom-pom
+  };
+  const drawCandle = () => {   // an old-fashioned chamberstick (a brass dish with a ring handle) holding a lit candle; the flame flickers on each hop
+    const cx = dx * r * 1.05, cy = by + r * .62, t = performance.now() / 1000, rc = r * CANDLE_SCALE;   // rc: the size of the chamberstick (20% bigger than it was at first)
+    g.strokeStyle = '#a77a1c'; g.lineWidth = rc * .09;   // ring handle, held in a hoof
+    g.beginPath(); g.arc(cx - dx * rc * .6, cy, rc * .2, 0, 7); g.stroke(); blob(cx - dx * rc * .6, cy, rc * .15, DARK);
+    g.beginPath(); g.ellipse(cx, cy, rc * .5, rc * .15, 0, 0, 7); g.fillStyle = '#d4a437'; g.fill(); g.lineWidth = 1.5; g.strokeStyle = '#8a6414'; g.stroke();   // the dish
+    g.fillStyle = '#c4932a'; g.fillRect(cx - rc * .13, cy - rc * .2, rc * .26, rc * .2);   // the socket
+    g.fillStyle = '#f6efd8'; g.fillRect(cx - rc * .1, cy - rc * .72, rc * .2, rc * .54); g.strokeStyle = '#cfc5a4'; g.lineWidth = 1; g.strokeRect(cx - rc * .1, cy - rc * .72, rc * .2, rc * .54);   // the candle
+    const fy = cy - rc * .72;   // the flame stands on the top of the candle
+    if (candleLit) {
+      const k = flameKick, sway = Math.sin(t * 37) * rc * .05 * (.35 + 1.8 * k), hgt = rc * .42 * (1 + Math.sin(t * 53) * .08 * (.35 + 2 * k));
+      const halo = g.createRadialGradient(cx, fy - hgt * .5, 0, cx, fy - hgt * .5, rc * 1.1); halo.addColorStop(0, 'rgba(255,210,110,.55)'); halo.addColorStop(1, 'rgba(255,210,110,0)');
+      g.fillStyle = halo; g.beginPath(); g.arc(cx, fy - hgt * .5, rc * 1.1, 0, 7); g.fill();
+      g.beginPath(); g.moveTo(cx, fy); g.quadraticCurveTo(cx - rc * .2, fy - hgt * .45, cx + sway, fy - hgt); g.quadraticCurveTo(cx + rc * .2, fy - hgt * .45, cx, fy); g.fillStyle = '#ff9d1a'; g.fill();
+      g.beginPath(); g.moveTo(cx, fy); g.quadraticCurveTo(cx - rc * .1, fy - hgt * .4, cx + sway * .6, fy - hgt * .7); g.quadraticCurveTo(cx + rc * .1, fy - hgt * .4, cx, fy); g.fillStyle = '#fff2a8'; g.fill();
+      try { const m = g.getTransform(), q = m.transformPoint(new DOMPoint(cx + sway * .5, fy - hgt * .45)); candleXY = [q.x, q.y]; } catch (err) { candleXY = [x, y - r * 2.5]; }   // where the flame is on the screen: the middle of the light
+    } else if (candleOutT < 1.2) {   // a wisp of smoke after the candle goes out
+      g.strokeStyle = 'rgba(210,210,220,' + (.6 * (1 - candleOutT / 1.2)) + ')'; g.lineWidth = 2; g.beginPath(); g.moveTo(cx, fy);
+      for (let q = 1; q <= 7; q++) g.lineTo(cx + Math.sin(q * 1.2 + t * 6) * rc * .1 * q, fy - q * rc * .14 * (1 + candleOutT));
+      g.stroke();
+    }
+  };
   const hanging = !still && !!((ride && ride.phase === 0) || (hop && hop.balloon));
   const drawArms = () => {   // front legs stretched up, gripping the string tight
     g.strokeStyle = DARK; g.lineCap = 'round'; g.lineWidth = r * .32;
@@ -1158,7 +1295,8 @@ function drawPlayer(x, y, still) {   // (x, y) is the point where his feet touch
     for (const s of [-1, 1]) blob(s * r * .12, by - r * 1.64, r * .2, DARK);   // hooves wrapped around the string
   };
   const arms = hanging ? drawArms : () => {};
-  if (away) { arms(); drawHead(); drawBody(); } else { drawBody(); arms(); drawHead(); }   // from behind the body is nearer than the head, so it covers part of it
+  if (away) { if (night) drawCandle(); arms(); drawHead(); drawBody(); } else { drawBody(); arms(); drawHead(); }   // from behind the body is nearer than the head, so it covers part of it; and then the candle he holds out in front of him is behind his body, which hides part of it
+  if (night) { drawCap(); if (!away) drawCandle(); }
   g.restore();
 }
 
@@ -1257,8 +1395,7 @@ function drawScoreTable() {   // the Game over panel: the high score table (the 
   g.textAlign = 'center'; g.fillStyle = '#b4531a'; g.font = 'bold 18' + F; g.fillText('Press Space or tap to play again', W / 2, prompt + 8);
 }
 
-function draw() {
-  drawSky();
+function drawWorld() {   // everything except the sky and the score, buttons and other text: the cubes, balloons, LamBert and the monsters
   // Past a rear wall he is behind the cube structure, so draw him before the cubes
   const behind = (hop && hop.back && hop.t >= .5) || (fall && fall.back);
   const drawMe = () => {
@@ -1282,14 +1419,20 @@ function draw() {
   if (!behind) actors.push({d: playerDepth(), draw: drawMe});
   actors.sort((a, b) => a.d - b.d);   // farthest first
   actors.forEach(a => a.draw());
-  g.fillStyle = '#1d3557'; g.font = '20px -apple-system,Helvetica,Arial,sans-serif'; g.textAlign = 'left';
+}
+
+function draw() {
+  candleXY = null;
+  drawSky();
+  if (special === 'night') drawNightWorld(); else drawWorld();
+  g.fillStyle = special === 'night' ? '#cfd8ff' : '#1d3557'; g.font = '20px -apple-system,Helvetica,Arial,sans-serif'; g.textAlign = 'left';   // (the score is light-coloured on the night sky)
   g.fillText('Score ' + score.toLocaleString('en-US'), 14, 30);
   g.fillText('Level ' + level, 14, 54);
   drawLogo(W - 24, 44);
   drawLives();
   drawButtons();
   if (noticeT > 0) { g.textAlign = 'center'; g.fillStyle = '#b4531a'; g.font = 'bold 28px -apple-system,Helvetica,Arial,sans-serif'; g.lineWidth = 5; g.strokeStyle = '#ffffff'; g.strokeText(notice, W / 2, 215); g.fillText(notice, W / 2, 215); }
-  g.textAlign = 'center'; g.fillStyle = '#4a6a8f'; g.font = '15px -apple-system,Helvetica,Arial,sans-serif';
+  g.textAlign = 'center'; g.fillStyle = special === 'night' ? '#9fb3e8' : '#4a6a8f'; g.font = '15px -apple-system,Helvetica,Arial,sans-serif';
   g.font = '13px -apple-system,Helvetica,Arial,sans-serif';   // smaller and shifted right, to leave room for the two buttons at the left
   g.fillText('Hop with Q E Z C, the arrow keys, or a diagonal swipe', 100 + (W - 108) / 2, H - 20, W - 110);
   if (over || msg) {
@@ -1376,9 +1519,10 @@ function sound(name) {
     case 'wolfstep': tone(120, .07, 'triangle', .035, 90); break;
     case 'grab': tone(420, .12, 'sine', .06, 900); break;                          // grabbing the balloon string
     case 'pop': noiseBurst(.09, .07, 1500); tone(700, .06, 'triangle', .03, 280); break;   // the balloon bursts (kept soft: not harsh)
+    case 'superYelp': if (!playClip('howl', HOWL_VOLUME, SUPER_HOWL_RATE)) tone(700, .45, 'sawtooth', .04, 150); break;   // Super Wolfy falls: the same howl, lower and slower
     case 'yelp': if (!playClip('howl', HOWL_VOLUME)) tone(900, .35, 'sawtooth', .04, 200); break;   // Wolfy falls to his doom: a recorded howl (the old synthesized yelp is only a fallback)
     case 'fall': if (!playClip('bleat', BLEAT_VOLUME)) tone(900, .55, 'sine', .07, 140); break;   // LamBert falls: a recorded bleat (the old falling whistle is only a fallback)
-    case 'coin': tone(988, .08, 'square', .06); tone(1319, .35, 'square', .06, 1319, .08); break;   // the classic two-note arcade coin 'ding'
+    case 'coin': tone(988, .08, 'square', .042); tone(1319, .35, 'square', .042, 1319, .08); break;   // the classic two-note arcade coin 'ding'
     case 'growl': playClip('growl', GROWL_VOLUME); break;
     case 'superGrowl': for (const [rate, delay] of SUPER_GROWLS) playClip('growl', GROWL_VOLUME * .7, rate, delay); break;   // Super Wolfy: the growl three times at once, a little lower and later each time, so it sounds like a pack                          // Wolfy growls while the costume shakes (recorded only, no synthesized fallback)
     case 'death': for (let n = 0; n < 6; n++) tone(340 + (n % 2 ? -30 : 30), .07, 'sawtooth', .045, null, n * .065); break;   // a bleat: baa
