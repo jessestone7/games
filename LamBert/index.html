@@ -53,7 +53,7 @@ html,body{touch-action:none;overscroll-behavior:none;-webkit-user-select:none;us
 
    WHAT IS LEFT TO DO BEFORE SUBMITTING TO CRAZYGAMES (none of this is done yet; verify every requirement against the CURRENT docs at
    https://docs.crazygames.com , especially /requirements/intro and /requirements/technical, because rules change):
-   1. Finish the special levels the owner wants (section 14): all the special levels the owner has designed so far are built (23 Birdy, 29 wolfPack and 31 rain were added in the second chat; he has played 23, 29 and 31 and liked them); still to build, in his order: 41 dracula, 43 lamBelle (both specified in section 14; 37 wolfCubs was built in the third chat); after 43 not decided: they could combine earlier ideas; there is
+   1. Finish the special levels the owner wants (section 14): all the special levels the owner has designed so far are built (23 Birdy, 29 wolfPack and 31 rain were added in the second chat; he has played 23, 29 and 31 and liked them); still to build: 43 lamBelle (specified in section 14; 37 wolfCubs and 41 dracula were built in the third chat); after 43 not decided: they could combine earlier ideas; there is
       also the future idea of three small Wolfys popping out of the costume. He wants to try them one at a time and play-test each.
    2. Add the CrazyGames SDK (a script tag that goes before the game's own script; it only works on crazygames.com and on localhost). Write the game so it
       also works when the SDK is absent (test with something like typeof window.CrazyGames), so one file works on GitHub Pages and on CrazyGames. Hook up:
@@ -78,7 +78,7 @@ html,body{touch-action:none;overscroll-behavior:none;-webkit-user-select:none;us
    synthesized sounds, pause, top-10 high scores, tufts of grass, a speed ramp (each level 1% faster; LEVEL1_TIME = 1.2 makes level 1 a bit
    slower than the original tuning; BOTH SWITCHED OFF in the second chat: SPEED_STEP = 1 and LEVEL1_TIME = 1, see 'SPEED RAMP' in section 7/14, because the owner found level 1 too slow and boring and the later levels just too fast; he will make
    higher levels harder some other way later, maybe with more monsters), and BUILT special levels on the secret PRIME-NUMBER schedule (it was the Fibonacci numbers until the owner changed it in the second chat, because they came too rarely): 1 red balls only (no Wolfy yet), 3 black balls, 5 angry costume, 7 regrowing grass, 11 Super Wolfy,
-   13 big 8 x 8 board with four balloons, 17 gold coins, 19 night with a candle (a lot of art and lighting code), 23 Birdy the crow, who pecks the balloons, 29 the wolf pack, 31 a thunderstorm (the last three added in the second chat), 37 the three small Wolfys (added in the third chat). The owner has played the game to about level 60
+   13 big 8 x 8 board with four balloons, 17 gold coins, 19 night with a candle (a lot of art and lighting code), 23 Birdy the crow, who pecks the balloons, 29 the wolf pack, 31 a thunderstorm (the last three added in the second chat), 37 the three small Wolfys and 41 LamBert as Dracula (both added in the third chat). The owner has played the game to about level 60
    and liked it. He tunes numbers by feel and ears: expect him to say 'a little too loud / fast / easy'; each is a named constant.
 
    HOW THE FIRST CHAT WORKED (so you can work the same way):
@@ -215,7 +215,7 @@ html,body{touch-action:none;overscroll-behavior:none;-webkit-user-select:none;us
    The owner prefers simple synthesized bleeps and bloops, like 1980s video games, so MOST sounds are made in code
    with the Web Audio API: a soft tick for each hop (there is deliberately NO sound for eating grass), a very quiet
    bounce for the balls (many balls bounce at once, so it is also limited to one every 90 ms), a soft pop for the
-   balloon (the owner found the first one too harsh and loud), Birdy's caws on level 23 (slices of a recorded crow) and a tiny synthesized tap when he pecks, the thunder and the soft hiss of rain on level 31 (synthesized from noise), the three high-pitched growls of the cubs on level 37 (the growl clip again, faster) and a cub's high howl when he falls, a howl when Wolfy falls (a recording, see below), a bleat ('baa') when a monster catches LamBert, a little bonk when he tries to hop too
+   balloon (the owner found the first one too harsh and loud), Birdy's caws on level 23 (slices of a recorded crow) and a tiny synthesized tap when he pecks, the thunder and the soft hiss of rain on level 31 (synthesized from noise), the three high-pitched growls of the cubs on level 37 (the growl clip again, faster) and a cub's high howl when he falls, and the howl of level 41 when LamBert bites Wolfy (the howl clip cut off after 1.0 s, with the bleat clip played backwards over it; a synthesized bite sound was removed at the owner's request), a howl when Wolfy falls (a recording, see below), a bleat ('baa') when a monster catches LamBert, a little bonk when he tries to hop too
    high, a chime for an extra life and a jingle for a cleared level. No music.
    VOLUMES: the synthesized sounds all go through tone() and noiseBurst(), which multiply their volume by SOUND_BOOST
    (2.5; the owner found them too quiet next to the recorded bleat). The recorded clips (BLEAT_VOLUME, GROWL_VOLUME, HOWL_VOLUME)
@@ -295,12 +295,12 @@ html,body{touch-action:none;overscroll-behavior:none;-webkit-user-select:none;us
    Constants (N, timings, colors) -> canvas size and projection P() -> gen() board generator -> solvable() ->
    place/newLevel (with setBoardSize, specialFor) -> move() (input) -> addScore() (points and extra lives), high scores (loadScores, qualifies, endGame, submitName), landed(), die(), update() (game logic,
    one call per frame) -> monsters (spawn, decide, chase, reachableFrom, doomedHop, hopTo, updateEnemies,
-   checkSwap) -> balloons and the ride (makeBalloons, startRide, updateRide, ridePos) -> the cubs of level 37 (cubsFrom, cubStep, cubSafeSteps) -> Birdy on level 23 (updateBirdy, birdyPos, birdyPerchSpot, balloonCenter, drawBirdy, drawActiveBirdy) -> sound (sound, tone,
+   checkSwap) -> balloons and the ride (makeBalloons, startRide, updateRide, ridePos) -> the cubs of level 37 (cubsFrom, cubStep, cubSafeSteps) -> the Dracula level 41 (fleeStep, startBite, updateBite, endBite, updateCorpse, drawBiteEffect) -> Birdy on level 23 (updateBirdy, birdyPos, birdyPerchSpot, balloonCenter, drawBirdy, drawActiveBirdy) -> sound (sound, tone,
    noiseBurst, loadClips, playClip, toggleSound, drawSpeaker, togglePause, drawPauseButton, drawPausedOverlay) -> keyboard and touch handlers -> drawing (drawSky, drawCubes (with tufts), drawScoreTable,
    drawPlayer = LamBert, drawWolfy, drawCostume, drawRedBall, drawBalloon, drawPops, drawLogo, drawLives, draw)
    -> the frame loop. (Function declarations are hoisted, so the order in the file is only roughly this.)
    Main state: c, h, seen (eaten patches), pi/pj (LamBert's column), hop, fall, ride, bump, rest, queued, facing,
-   enemies (kinds 'red', 'costume', 'wolfy'), balloons, birdy (level 23), storm (level 31), pops, cracks, levelSeed, score, lives, level, dying,
+   enemies (kinds 'red', 'costume', 'wolfy'), balloons, birdy (level 23), storm (level 31), bite (level 41), pops, cracks, levelSeed, score, lives, level, dying,
    pause, paused, over, highScores, entering, lastRank, overT, speed, special, jumped, levelClock, eatenAt, N, A, audio. Characters are drawn from the point where their feet touch a column top. Naming: LamBert's
    constants start LAMBERT_, Wolfy's WOLFY_, the balloons' BALLOON_; a 'costume' is the woolly ball that becomes Wolfy.
 
@@ -308,7 +308,7 @@ html,body{touch-action:none;overscroll-behavior:none;-webkit-user-select:none;us
    ----------------------
    Sound effects are done (see 7b) but the author of the code has never heard them: expect to tune volumes.
    Difficulty that grows with the level (1% faster per level) and variety in the higher levels (special levels) are
-   largely built: see section 14 (41 and 43 are planned and specified, not built; everything up to 37 is built). Still open: tuning after more play-testing, and everything in the CrazyGames to-do list in section 0. Worth re-checking after
+   largely built: see section 14 (43 is planned and specified, not built; everything up to 41 is built). Still open: tuning after more play-testing, and everything in the CrazyGames to-do list in section 0. Worth re-checking after
    any change: how the screen fits on an iPhone held upright, that balloons are not hidden by cubes on odd
    shapes, and that every level can still be finished. Visual polish is done in small steps and the owner
    reviews each step before the next.
@@ -358,7 +358,7 @@ html,body{touch-action:none;overscroll-behavior:none;-webkit-user-select:none;us
    internal (SPECIALS) and are never shown to the player; newLevel() sets 'special' to the name (or 'unassigned' for a special level that
    has no feature yet, or null on an ordinary level). Levels between the specials are ordinary (only the speed ramp applies).
    If ideas run out, features can be COMBINED (the owner's example: N = 8 together with night mode).
-   The features (the owner's design). BUILT so far: 1, 3, 5, 7, 11, 13, 17, 19, 23, 29, 31 and 37 (marked BUILT below); the others are planned only:
+   The features (the owner's design). BUILT so far: 1, 3, 5, 7, 11, 13, 17, 19, 23, 29, 31, 37 and 41 (marked BUILT below); the others are planned only:
      1   redOnly (BUILT, added in the second chat): there is no Wolfy on level 1, only red balls (spawn() never makes a costume ball when special is
          'redOnly'). The owner thought the game would be better if a new player is not chased by a wolf on the very first level; Wolfy makes his
          first appearance on level 2, which is an ordinary level (2 is the ONE prime number that is not special).
@@ -464,8 +464,8 @@ html,body{touch-action:none;overscroll-behavior:none;-webkit-user-select:none;us
          * Each cub is CUB_SIZE = 0.6 of a normal Wolfy (wolfySize(); 'a bit smaller, so that all three would fit inside the costume') and a little quicker (CUB_SPEED = 0.8 multiplies his hop and rest times in enemySpeed()).
            Only the first cub carries the flying wool puffs. The first cub waits CUB_WAIT = 0.3 s and the others set off CUB_STAGGER = 0.12 s after each other, and each one's FIRST hop goes a different way when the column allows it.
          * SOUND: three overlapping growls at the pop, 'cubGrowl': the usual growl clip played three times at once, HIGHER and later each time (CUB_GROWLS = [[1.15, 0], [1.3, 0.1], [1.45, 0.3]]: [playback rate, delay]; Super Wolfy's
-           SUPER_GROWLS are the same idea but lower). A cub that falls to his doom howls at CUB_HOWL_RATE = 1.5 ('cubYelp'). Never heard by Claude.
-         * MOVEMENT: cubs do not chase. Each hop is a random hop among the legal ones, but with a CUB_PULL = 0.3 chance it is a proper chase step (chase()) towards LamBert, so they wander around the board in different directions and all
+           SUPER_GROWLS are the same idea but lower). A cub that falls to his doom howls at CUB_HOWL_RATE = 1.2 ('cubYelp'; the owner lowered it from 1.5). Never heard by Claude.
+         * MOVEMENT: cubs do not chase. Each hop is a random hop among the legal ones, but with a CUB_PULL = 0.5 chance (the owner chose 0.5 after play-testing; it was 0.3) it is a proper chase step (chase()) towards LamBert, so they wander around the board in different directions and all
            get to him eventually. Claude measured (a stationary LamBert, random boards, a start column from which an ordinary Wolfy can reach him): with CUB_PULL = 0.3 the first cub gets there after about 7 s (an ordinary Wolfy: about 4 s)
            and all three after about 23 s; with 0.15 the first after about 20 s and all three after about 50 s; with 0.5 about 5 s and 10 s.
          * NO PITS: a random wanderer soon drops into a pit he cannot climb out of (hops down are unlimited, hops up are not), and the existing 'stranded' rule then sends him off the edge to his doom, so at first a third of the cubs never
@@ -473,11 +473,29 @@ html,body{touch-action:none;overscroll-behavior:none;-webkit-user-select:none;us
          * The three cubs count as ONE monster towards MAX_ENEMIES (activeEnemies()), so red balls keep dropping as on other levels, and no second costume ball drops while any cub is alive (as with Wolfy). Cubs kill LamBert on
            contact like Wolfy, can be lured off the edge by a balloon ride like Wolfy (LURE_POINTS each) and get stranded like Wolfy if LamBert becomes unreachable.
          IDEAS NOT DONE: a cub-sized howl when they appear; cubs that grow into full Wolfys over time; different fur tones (the owner declined fur tones for the wolf pack of level 29, so ask first).
-     41  dracula (PLANNED, NOT BUILT; the owner's idea): LamBert is a VAMPIRE dressed up as DRACULA (new drawing of LamBert: cape, fangs, pale face, perhaps still a lamb under it), and for once LamBert can actually KILL Wolfy.
-         The player is never told that he can, but he can: LamBert kills Wolfy by HOPPING ONTO HIS COLUMN (the owner confirmed this in the second chat). Killing Wolfy is worth 1000 points, with a little '+1000' that appears, like the
-         +value texts on the coin level (coinTexts). Wolfy's dead body just SLIDES OFF the playing field after he dies. On this level Wolfy does NOT chase LamBert: he RUNS AWAY from him (but will not jump to his doom: no hop
-         that would fall off the edge). When he dies he gives the usual howl, but the howl is TRUNCATED after 0.5 s with a fade-out over the last 0.1 s, because he is dead now (playClip now has offset and dur arguments and
-         a fade at the end of a slice, added for Birdy's crow: playClip('howl', vol, rate, delay, 0, 0.5) does exactly that). In SPECIALS as 'dracula'.
+     41  dracula (BUILT in the third chat; the owner has not played it yet; his idea): LamBert is a VAMPIRE dressed up as DRACULA, and for once LamBert can actually KILL Wolfy. The player is never told. The block 'Special level 41'
+         above newLevel() has the logic (fleeStep, lambDist, startBite, bitePositions, updateBite, endBite, updateCorpse, drawBiteEffect and the BITE_ / DRACULA_ / CORPSE_ / HOWL_SLAIN constants); the Dracula look is in
+         drawPlayer (and drawCapeBehind, drawCollarFront, drawCapeFront above it), and the bitten Wolfy in drawWolfy (e.drain, e.topple, e.xEyes).
+         * WHO DIES: ANY contact between LamBert and Wolfy kills WOLFY, never LamBert: LamBert lands on Wolfy's column (landed()), or Wolfy lands on LamBert's (arrived()), or they hop towards each other's columns (checkSwap(),
+           'the swap': the owner's idea). The owner confirmed that LamBert kills Wolfy by hopping onto his column. Red balls and costume balls still kill LamBert as usual (a costume ball that hatches becomes a Wolfy as always).
+         * SCORE: DRACULA_KILL_POINTS = 1000, with a little '+1000' (the coinTexts of the coin level) at the moment the fangs go in.
+         * THE BITE (the owner asked for 'some cool animation where LamBert sinks his vampire fangs into Wolfy, if you think that would render ok'; it renders fine): BITE_TIME (0.8 s at first, which the owner found far too fast to see; he then had it at 3.0 s to study it, and finally chose 1.5 s; he also found the lunge too slow, so it is now quick: BITE_LUNGE = [0.08, 0.22] are the fractions of BITE_TIME at which the lunge starts and the fangs go in, i.e. a lunge of about 0.2 s with the impact 0.33 s after the start) during which the whole game FREEZES (update() returns early
+           while 'bite' exists; a key press made meanwhile is remembered). Both characters face the camera, turned towards each other (from behind you cannot see the faces, the fangs or the crossed-out eyes, and gray Wolfy on gray cubes was a
+           shapeless blob). Wolfy is knocked back from LamBert's square; LamBert rears back with his mouth opening wide, then LEAPS UP onto Wolfy's neck (lunge) with his mouth clamped on and his fangs bigger; at BITE_LUNGE[1] = 22% of the time the FANGS GO IN
+           (a small see-through comic burst, the howl, the score; the owner had a synthesized 'bite' sound removed: it sounded like a sharp slap); Wolfy shakes, his colour DRAINS to pale gray, his eyes become crosses, and from 70% he TOPPLES over (away from LamBert) and lies on his side;
+           LamBert is drawn in front of Wolfy for the bite (playerDepth). In the swap case both are frozen in mid-air where they meet; afterwards LamBert finishes his hop and Wolfy's body falls to the ground.
+         * THE SOUNDS, in order (the owner's idea: 'he is bleating as he lunges at Wolfy, and then Wolfy howls as he is dying'): (1) as the LUNGE STARTS (BITE_LUNGE[0]) the bleat clip (the one LamBert makes when he falls) is played BACKWARDS, 'to sound extra weird': loadClips() makes a reversed copy, clipBuffers.bleatReversed (reversedCopy()); BITE_BLEAT_VOLUME = 0.25 (0 turns it off) and BITE_BLEAT_RATE = 0.85, which makes it 15% lower in pitch, 'more ominous' (and about 18% longer: speed and pitch change together, so it lasts 1.03 s); (2) the HOWL starts the moment the bleat has ended (it is scheduled at the same time on the audio clock, with a delay of the bleat's length, so that the two do not overlap at all), about 1.15 s after the bite begins, i.e. while Wolfy topples, and goes on for 1.0 s, which carries it past the end of the bite while the body slides away. Both are scheduled by updateBite when the lunge starts. Not yet judged by the owner.
+         * THE HOWL (see THE SOUNDS above for when it starts): the usual howl, cut off after 1.0 s with a fade over the last 0.1 s (HOWL_SLAIN = [0, 1.0, 0.1]; the owner first had 0.5 s; playClip got a seventh argument, the length of the fade, for this: it was a fixed 0.06 s).
+         * THE BODY: after the bite the dead body SLIDES OFF the playing field (updateCorpse): in the direction LamBert pushed him if no higher column is in the way before the edge of the board, else sideways, else (last resort) back the way
+           LamBert came; it starts slowly and speeds up (CORPSE_SLIDE = [0.8, 1.6]: columns per second and per second squared), slides down any steps, and falls away when it passes the edge (or fades out against a higher column if every way is
+           blocked). It is drawn in front of the cubes like every actor. The first version slid at a steady 2.4 columns per second and was gone in half a second.
+         * WOLFY IS 25% SLOWER on this level (DRACULA_WOLFY_SLOWDOWN = 1.25, applied to his hop and rest times in enemySpeed()): the owner found him too hard to catch. Claude's measurement (same 80 random boards each time, a chaser who moves every 0.5 s like a quick human): at full speed only 56 of 80 chases ended in a catch within 88 s (median 12 s); at 1.25 all 80 (median 5.6 s); at 1.5 all 80 (median 4.8 s). A perfect chaser (0.4 s per hop) catches him in about 4 to 5 s whatever his speed.
+         * WOLFY RUNS AWAY (fleeStep): he does not chase. Each hop he picks, among the legal hops that do not land on LamBert's column, the one that maximizes how many hops LamBert would need to get there plus 0.6 per way on from it (dead ends
+           are traps) plus a little randomness; with chance DRACULA_PANIC = 0.25 he hops at random instead (so that he can be caught). He never hops off an edge (the 'stranded' rule and the balloon lure are switched off on this level). Claude measured
+           with a perfect chasing LamBert at the real hop speed on random boards: caught every time, median 6.5 s (4.4 s with panic 0.4); Wolfy never jumped to his doom and never hurt LamBert. A human will take longer.
+         * THE DRACULA LOOK (drawPlayer, only on this level and not on the extra-lives icons): a crimson-lined black cape with a scalloped hem that flutters (hanging behind him, flaring at the sides, when seen from the front; covering his back, with
+           a crimson-rimmed collar, from behind), a high stand-up collar, his NORMAL dark face and woolly top-knot (the first version had a PALE face and slicked-back black hair with a widow's peak so that the peak would stand out, but the owner found a white face odd on LamBert: do not bring it back), red irises with stern brows, and two white fangs under the muzzle. He is still a lamb underneath (white wool body, ears).
+         IDEAS NOT DONE: a few little bats flying off when he kills; blood is deliberately not shown (the drain to pale gray keeps it kid-friendly); Wolfy shrinking as he is drained.
      43  lamBelle (PLANNED, NOT BUILT; the owner's idea): a very pretty EWE with a BOW IN HER HAIR appears and hops randomly around the board. Her name is LamBelle, but the player is not told this. If LamBert catches her, a
          LOVE HEART is shown and he gets +1000 points. LATER, maybe (the owner said to save it): a rival RAM who appears and tries to mate with LamBelle before LamBert gets to her. In SPECIALS as 'lamBelle'.
      After 43: not decided; combine earlier features (for example bigBoard with night).
@@ -515,7 +533,7 @@ let speed = 1;             // how long things take on this level, as a fraction 
 // Special levels are level 1 and the PRIME numbers from 3 on: 1, 3, 5, 7, 11, 13, 17, 19, 23, 29, 31, 37, 41, 43, 47, ... (level 2 is prime too, but it is NOT special: it is where Wolfy first appears, and it is an ordinary level).
 // (The schedule was the Fibonacci numbers 1, 3, 5, 8, 13, 21, 34, 55, 89, ... until the owner decided in the second chat that they came too rarely; 3 and 5 are on both schedules.) The game never says so: players are meant to spot the pattern.
 // Each special level gets its own feature, named here (the names are internal and never shown to the player). A special level with no name yet is 'unassigned'.
-const SPECIALS = {1: 'redOnly', 3: 'blackBalls', 5: 'angryCostume', 7: 'regrow', 11: 'superWolfy', 13: 'bigBoard', 17: 'coins', 19: 'night', 23: 'birds', 29: 'wolfPack', 31: 'rain', 37: 'wolfCubs', 41: 'dracula', 43: 'lamBelle'};   // (41 and 43 are planned but NOT built yet: until they are, those levels play like ordinary ones; see section 14)
+const SPECIALS = {1: 'redOnly', 3: 'blackBalls', 5: 'angryCostume', 7: 'regrow', 11: 'superWolfy', 13: 'bigBoard', 17: 'coins', 19: 'night', 23: 'birds', 29: 'wolfPack', 31: 'rain', 37: 'wolfCubs', 41: 'dracula', 43: 'lamBelle'};   // (43 is planned but NOT built yet: until it is, that level plays like an ordinary one; see section 14)
 const isPrime = n => { if (n < 2) return false; for (let d = 2; d * d <= n; d++) if (n % d === 0) return false; return true; };
 const isSpecialLevel = L => L === 1 || (L >= 3 && isPrime(L));   // 1, and the primes from 3 on
 const LEVEL_CLEAR_PAUSE = 1300;   // milliseconds that 'Level clear!' stays on the screen before the next level starts (the rain level uses the longer RAIN_CLEAR_PAUSE)
@@ -619,7 +637,7 @@ function mixHex(a, b, t) {             // a colour t of the way from #rrggbb a t
   return 'rgb(' + ch(0) + ',' + ch(1) + ',' + ch(2) + ')';
 }
 const ANGRY_SPEED = 1.5, ANGRY_SHAKE = 0.35, ANGRY_GROWL_EVERY = 1.7;   // special level 5 ('angryCostume'): the costume ball hops this much faster; how hard it shakes on the way down (0 = still, 1 = as hard as just before it pops); seconds between its growls
-function enemySpeed(e) { return e.cub ? speed * CUB_SPEED : e.kind === 'costume' && special === 'angryCostume' ? speed / ANGRY_SPEED : speed; }   // multiplies the hop and rest times of this monster
+function enemySpeed(e) { return e.cub ? speed * CUB_SPEED : e.kind === 'wolfy' && special === 'dracula' ? speed * DRACULA_WOLFY_SLOWDOWN : e.kind === 'costume' && special === 'angryCostume' ? speed / ANGRY_SPEED : speed; }   // multiplies the hop and rest times of this monster
 const WOLF_PACK_SIZE = 3;   // special level 29 ('wolfPack'): how many costume balls and Wolfys can be on the board at once (on every other level it is 1). There are no red balls on that level: every ball that drops is a costume ball, until the pack is complete
 const BALL_FALL_CHANCE = 0.20;   // special level 3 ('blackBalls'): the chance, each time a ball is about to hop from a rear-most column, that it hops backward over the back edge instead
 const WOLFY_MAX_UP = 1;      // highest hop up that Wolfy can make (LamBert's limit is 1)
@@ -628,9 +646,9 @@ const SUPER_WOLFY_MAX_UP = 2, SUPER_SIZE = 1.7, TRANSFORM_TIME = 1.0;   // TRANS
 // Special level 37 ('wolfCubs'): when the costume pops, THREE small Wolfys ('cubs', e.cub) come out instead of one. Each is CUB_SIZE times the size of a normal Wolfy (so that all three would fit inside the costume),
 // and a little quicker (CUB_SPEED multiplies their hop and rest times). They do not chase LamBert: they hop around at random (each first hop goes a different way), but every hop has a CUB_PULL chance of being a proper
 // chase step towards him, so they all get to him eventually. The three cubs count as ONE monster towards MAX_ENEMIES, so red balls keep dropping as usual.
-const CUB_SIZE = 0.6, CUB_SPEED = 0.8, CUB_PULL = 0.5;
+const CUB_SIZE = 0.6, CUB_SPEED = 0.8, CUB_PULL = 0.5;   // (CUB_PULL was 0.3: the owner chose 0.5 after play-testing)
 const CUB_WAIT = 0.3, CUB_STAGGER = 0.12;   // seconds the first cub waits after the pop (the wool puffs fly) before his first hop, and how much later each of the other two sets off
-const CUB_GROWLS = [[1.15, 0], [1.3, 0.1], [1.45, 0.3]], CUB_HOWL_RATE = 1.2;   // [playback rate, delay] of the three overlapping growls when the cubs appear (higher and higher: they are small), and the pitch of a cub's howl when it falls to its doom
+const CUB_GROWLS = [[1.15, 0], [1.3, 0.1], [1.45, 0.3]], CUB_HOWL_RATE = 1.2;   // (was 1.5: the owner found it too high)   // [playback rate, delay] of the three overlapping growls when the cubs appear (higher and higher: they are small), and the pitch of a cub's howl when it falls to its doom
 const activeEnemies = () => enemies.filter(e => !e.cub).length + (enemies.some(e => e.cub) ? 1 : 0);   // the three cubs count as one
 function cubsFrom(e) {   // the costume of e has just popped: e becomes the first cub and two more cubs appear beside him; each is given a different first hop
   const dirs = cubSafeSteps(e).sort(() => Math.random() - .5);
@@ -668,6 +686,7 @@ function legal(i, j, di, dj, up) {
 }
 
 function hopTo(e, d) {
+  if (d[0] || d[1]) e.lastDir = d;   // (level 41 needs to know which way he came)
   if (d[0] || d[1]) e.face = {away: d[0] < 0 || d[1] < 0, right: d[1] < 0 || d[0] > 0};   // he turns to face the way he hops
   e.hp = {fi: e.i, fj: e.j, ti: e.i + d[0], tj: e.j + d[1], ok: legal(e.i, e.j, d[0], d[1], 99), t: 0};
 }
@@ -762,7 +781,9 @@ function doomedHop(e) {
 
 function decide(e) {
   let d;
-  if (e.kind === 'wolfy') {
+  if (e.kind === 'wolfy' && special === 'dracula') {   // level 41: Wolfy runs away from LamBert (and never jumps to his doom: no stranded rule, no following LamBert off the edge)
+    d = fleeStep(e) || [0, 0];
+  } else if (e.kind === 'wolfy') {
     if (ride && ride.phase === 0 && e.i === ride.d.i && e.j === ride.d.j) {   // blindly follows LamBert off the edge
       addScore(LURE_POINTS); hopTo(e, ride.d.dir); return;
     }
@@ -792,7 +813,7 @@ function checkSwap() {
   if (!hop || hop.balloon || !hop.ok) return;
   for (const e of enemies) {
     const m = e.hp;
-    if (m && m.ok && m.fi === hop.ti && m.fj === hop.tj && m.ti === hop.fi && m.tj === hop.fj && m.t + hop.t >= 1) { die(); return; }
+    if (m && m.ok && m.fi === hop.ti && m.fj === hop.tj && m.ti === hop.fi && m.tj === hop.fj && m.t + hop.t >= 1) { if (special === 'dracula' && e.kind === 'wolfy') startBite(e, 'swap'); else die(); return; }
   }
 }
 
@@ -884,7 +905,7 @@ function arrived(e) {
   e.wait = (e.kind === 'wolfy' ? WOLFY_REST : BALL_REST) * enemySpeed(e);
   sound(e.kind === 'wolfy' ? 'wolfstep' : 'bounce');   // balls bounce very quietly: there are many of them
   if (e.kind === 'costume' && !FWD.some(m => legal(e.i, e.j, m[0], m[1], 99))) e.hatch = 1.5;   // at the bottom it sits and shakes for 1.5 seconds, then the costume pops off
-  if (e.i === pi && e.j === pj && !hop && !fall && !ride) die();
+  if (e.i === pi && e.j === pj && !hop && !fall && !ride) { if (special === 'dracula' && e.kind === 'wolfy') startBite(e, 'arrive'); else die(); }   // (on level 41 Wolfy walking into LamBert is the one who dies)
 }
 
 function updateEnemies(dt) {
@@ -894,6 +915,7 @@ function updateEnemies(dt) {
   const cur = enemies;
   for (const e of cur) {
     if (cur !== enemies) break;   // LamBert was just hit
+    if (e.corpse && !e.fall) { updateCorpse(e, dt); continue; }   // level 41: a dead Wolfy sliding off the field
     if (e.pop > 0) e.pop -= dt;
     if (special === 'angryCostume' && e.kind === 'costume' && !e.drop && !(e.hatch > 0) && (e.growlT = (e.growlT === undefined ? .2 : e.growlT) - dt) <= 0) { sound('growl'); e.growlT = ANGRY_GROWL_EVERY; }   // growls again and again on the way down
     if (e.drop) {
@@ -923,6 +945,8 @@ function updateEnemies(dt) {
 }
 
 function enemyPos(e) {
+  if (bite && bite.e === e) return bitePositions()[1];   // level 41: during the bite
+  if (e.corpse && !e.fall) { const c = e.corpse, p = P(c.i, c.j, c.z); return [p[0], p[1] + c.dy]; }
   if (e.drop) { const p = P(e.i + .5, e.j + .5, h[e.i][e.j]); return [p[0], p[1] - e.drop.y]; }
   if (e.fall) return [e.fall.x, e.fall.y];
   if (e.hp) return hopPos(e.hp, Math.min(1, e.hp.t));
@@ -942,11 +966,13 @@ function wolfySize(e) {   // Super Wolfy grows from 1 to SUPER_SIZE while he goe
 }
 function drawWolfy(x, y, e, eyesOnly) {   // eyesOnly: draw just the glowing eyes (on the night level, after the world has been darkened)   // (x, y) is the point where his feet touch
   const f = e.face || {away: false, right: true}, dx = f.right ? 1 : -1, away = f.away;
-  const r = A * .5, FUR = '#7d8590', DARKF = '#4b525b', LIGHT = '#dfe3e8', PINK = '#e8a0ae';
+  const dr = e.drain || 0, C = c => dr ? mixHex(c, '#dcdfe6', dr * .85) : c;   // level 41: the colour drains out of Wolfy when LamBert bites him (e.drain goes from 0 to 1)
+  const r = A * .5, FUR = C('#7d8590'), DARKF = C('#4b525b'), LIGHT = C('#dfe3e8'), PINK = C('#e8a0ae');
   let stretch = 0, lean = 0;
   if (e.hp) { const t = Math.min(1, e.hp.t); stretch = .16 * Math.sin(Math.PI * t); lean = Math.cos(Math.PI * t); }
   const S = wolfySize(e);   // 1, or bigger for Super Wolfy
   g.save(); g.translate(x, y); g.scale((1 - stretch * .6) * S, (1 + stretch) * S);
+  if (e.topple) g.rotate((e.toppleDir || 1) * e.topple * Math.PI / 2);   // level 41: after the bite he topples over (about his feet) and lies on his side
   const berserk = e.sup && e.pop > 0;   // Super Wolfy has just popped out of the costume: he jerks around at weird, distorted angles while he grows
   if (berserk) {
     const step = Math.floor(performance.now() / 55), d = Math.min(1, e.pop / e.popTime / .15);   // the pose changes every 55 ms; d settles the jerking down at the very end
@@ -961,7 +987,7 @@ function drawWolfy(x, y, e, eyesOnly) {   // eyesOnly: draw just the glowing eye
     g.beginPath(); g.ellipse(0, by, r * .58, r * .95, 0, 0, 7); g.fillStyle = FUR; g.fill();
     if (!away) { g.beginPath(); g.ellipse(dx * r * .1, by + r * .2, r * .3, r * .6, 0, 0, 7); g.fillStyle = LIGHT; g.fill(); }   // narrow pale belly
   };
-  const TAILF = '#69707a';   // the tail is a little darker than the body, so that it shows up against it when seen from behind
+  const TAILF = C('#69707a');   // the tail is a little darker than the body, so that it shows up against it when seen from behind
   const tail = () => {   // bushy tail with a pale tip: it sticks out behind and droops (from the front), or hangs down over his rump (from behind)
     const L = r * (away ? .95 : 1.0), w = r * (away ? .4 : .36);   // length and width of the tail
     g.save();
@@ -973,7 +999,7 @@ function drawWolfy(x, y, e, eyesOnly) {   // eyesOnly: draw just the glowing eye
     g.save(); g.clip(); g.fillStyle = LIGHT; g.fillRect(-w * 2, -L * 2, w * 4, L * 2 - L * .72); g.restore();   // pale tip: the top 28% of the tail
     g.restore();
   };
-  const ARMF = '#5f6670';   // front legs: darker than his body, lighter than his hind legs, so that they show up against both his fur and his pale belly
+  const ARMF = C('#5f6670');   // front legs: darker than his body, lighter than his hind legs, so that they show up against both his fur and his pale belly
   const PAW_GAP = .17;   // how far each front paw is from the middle of his body when seen from the front, in units of r (0 = touching; it was .56, which looked too far apart)
   const forelegs = () => {   // front legs: thin arms that hang from the shoulders and end in pale paws; they reach forward while he hops
     const k = stretch / .16;   // 0 on the ground, 1 at the top of a hop
@@ -988,6 +1014,11 @@ function drawWolfy(x, y, e, eyesOnly) {   // eyesOnly: draw just the glowing eye
   };
   const hx = dx * r * .22, hy = by - r * (away ? .95 : .6), hr = r * .55;   // head (higher on screen when seen from behind)
   const eyes = glow => {   // narrow slanted eyes with pupils (they glow on the night level)
+    if (e.xEyes && !glow) {   // level 41: after the bite his eyes are crosses
+      g.strokeStyle = '#2a2f3a'; g.lineWidth = Math.max(1.6, hr * .13); g.lineCap = 'round';
+      for (const s of [-1, 1]) { const X = hx + dx * hr * .15 + s * hr * .38, Y = hy - hr * .15, k = hr * .2; g.beginPath(); g.moveTo(X - k, Y - k); g.lineTo(X + k, Y + k); g.moveTo(X + k, Y - k); g.lineTo(X - k, Y + k); g.stroke(); }
+      g.lineCap = 'butt'; return;
+    }
     const ex = hx + dx * hr * .15, col = e.sup && !(berserk && Math.floor(performance.now() / 55) % 2) ? '#ff1a1a' : '#ffd23f';   // (the eyes flicker between red and yellow while he is berserk)
     g.strokeStyle = DARKF; g.lineWidth = Math.max(1.5, hr * .12);
     if (glow) { g.shadowColor = col; g.shadowBlur = 14; }
@@ -1501,6 +1532,141 @@ function syncRainSound() {   // keeps a soft hiss of rain playing during level 3
   }
 }
 
+// ---- Special level 41 ('dracula'): LamBert is a vampire dressed as Dracula, and for once he can KILL Wolfy ----
+// The player is never told. Any contact between LamBert and Wolfy kills WOLFY on this level (never LamBert): LamBert lands on Wolfy's column, or Wolfy lands on LamBert's, or they hop toward each other's
+// columns (the swap); red balls and costume balls still kill LamBert as usual. A kill is worth DRACULA_KILL_POINTS with a little '+1000' (the coinTexts of the coin level), and comes with a short freeze-frame
+// BITE (startBite / updateBite / drawBiteEffect, and the Dracula parts of drawPlayer and drawWolfy): LamBert leaps onto Wolfy's neck and sinks his fangs in, Wolfy goes pale and gives his usual howl cut off
+// after a while with a fade over the last 0.1 s ('because he is dead now'; HOWL_SLAIN), then topples over and his dead body SLIDES OFF the playing field (updateCorpse). Wolfy does not chase on this level: he RUNS AWAY (fleeStep),
+// but never hops off an edge.
+const BITE_TIME = 1.5;               // seconds the bite takes (the owner chose 1.5 after seeing it at 0.8, which was too fast to see, and at 3.0, which he used to study it); the whole game freezes meanwhile, except the sky. (It was 0.8, which the owner found far too fast to see; he asked for it to be slowed way down to 3.0 for now, and will pick a good speed after watching it.) Everything in the bite scales with this number, including the comic burst
+const DRACULA_KILL_POINTS = 1000;
+const DRACULA_WOLFY_SLOWDOWN = 1.25;   // on level 41 Wolfy's hops AND his pauses take this many times as long as usual (25% slower): he was too hard to catch at full speed
+const BITE_BLEAT_VOLUME = 0.25;        // the bleat clip played BACKWARDS while LamBert lunges at Wolfy, to sound extra weird (the owner's idea); 0 turns it off. The howl comes right AFTER it (see updateBite)
+const BITE_BLEAT_RATE = 0.85;          // playback speed of that reversed bleat: 0.85 makes it 15% lower in pitch, to sound more ominous (and about 18% longer, since speed and pitch change together)
+const DRACULA_PANIC = 0.25;          // chance that a fleeing Wolfy hops at random (but never off an edge) instead of taking his best escape hop, so that he can be caught
+const CORPSE_SLIDE = [0.8, 1.6];     // the dead body starts sliding at 0.8 columns per second and speeds up by 1.6 columns per second every second, like something sliding down a slope (at a steady 2.4 it was off the board in half a second)
+const HOWL_SLAIN = [0, 1.0, 0.1];    // [start, length, fade] in seconds of the howl clip when Wolfy dies: cut off after 1.0 s, fading out over the last 0.1 s (the owner first had 0.5 s, then asked for 1.0)
+const BITE_LUNGE = [0.08, 0.22];     // fractions of BITE_TIME at which LamBert starts his lunge at Wolfy and at which the fangs go in (the impact); at 1.5 s that is a lunge of about 0.2 s, 0.3 s after the start. The owner found the first version, [0.15, 0.4], too slow
+let bite = null;                     // the bite in progress: {e (the Wolfy), how, t, sep, impact (true once the fangs are in), burst (seconds since the impact)}
+let lastDir = [1, 0];                // the way LamBert last hopped (a unit step in i, j)
+const smooth = x => { x = Math.max(0, Math.min(1, x)); return x * x * (3 - 2 * x); };
+const biteU = () => bite ? Math.min(1, bite.t / BITE_TIME) : 0;
+const biteLunge = () => { const u = biteU(), [a, b] = BITE_LUNGE; return u < a ? 0 : u < b ? smooth((u - a) / (b - a)) : u < .75 ? 1 : 1 - smooth((u - .75) / .25); };   // 0 = standing, 1 = on Wolfy's neck
+const biteMouth = () => { const u = biteU(), b = BITE_LUNGE[1]; return u < .02 ? 0 : u < b ? smooth((u - .02) / (b - .02)) : u < .75 ? .45 : .45 * (1 - smooth((u - .75) / .2)); };   // how wide LamBert's mouth is open: wide before the bite, clamped on after it
+function lambDist(si, sj) {   // how many hops LamBert needs to get from (si, sj) to each column (a Map from i * N + j; unreachable columns are missing): up at most 1 level, down any
+  const dist = new Map([[si * N + sj, 0]]), q = [[si, sj]];
+  for (let n = 0; n < q.length; n++) {
+    const [i, j] = q[n], k = dist.get(i * N + j);
+    for (const d of DIRS) {
+      const a = i + d[0], b = j + d[1];
+      if (a < 0 || b < 0 || a >= N || b >= N || h[a][b] <= 0 || dist.has(a * N + b) || h[a][b] - h[i][j] > 1) continue;
+      dist.set(a * N + b, k + 1); q.push([a, b]);
+    }
+  }
+  return dist;
+}
+function fleeStep(e) {   // Wolfy's next hop on level 41: away from LamBert. Never off an edge (legal() hops only), never onto LamBert's own column.
+  const up = wolfyUp(), steps = DIRS.filter(d => legal(e.i, e.j, d[0], d[1], up) && !(e.i + d[0] === pi && e.j + d[1] === pj));
+  if (!steps.length) return null;
+  if (Math.random() < DRACULA_PANIC) return steps[Math.random() * steps.length | 0];   // panic: any safe hop
+  const dist = lambDist(pi, pj);
+  let best = null, bestScore = -1e9;
+  for (const d of steps) {
+    const x = e.i + d[0], y = e.j + d[1];
+    const away = Math.min(dist.has(x * N + y) ? dist.get(x * N + y) : 12, 12);   // hops LamBert would need to get there (12 = a lot, or he cannot at all)
+    const room = DIRS.filter(m => legal(x, y, m[0], m[1], up)).length;           // ways on from there: a dead end is a trap
+    const score = away + .6 * room + Math.random() * .8;
+    if (score > bestScore) { bestScore = score; best = d; }
+  }
+  return best;
+}
+function startBite(e, how) {   // LamBert and Wolfy have met: the bite begins (how: 'land', 'arrive' or 'swap')
+  if (bite || e.corpse) return;
+  let sep;   // the direction from LamBert to Wolfy, a unit step in i, j
+  if (how === 'swap') sep = [hop.ti - hop.fi, hop.tj - hop.fj];
+  else if (how === 'arrive') sep = [-(e.lastDir ? e.lastDir[0] : lastDir[0]), -(e.lastDir ? e.lastDir[1] : lastDir[1])];   // Wolfy came in from the far side, so LamBert is ahead of him
+  else sep = lastDir;
+  bite = {e, how, t: 0, sep, impact: false, burst: 0, sounds: false};
+  const toRight = sep[0] - sep[1] > 0;   // is Wolfy to the right of LamBert on the screen?
+  facing = {away: false, right: toRight};    // during the bite both face the camera, turned towards each other (from behind you could not see the faces, the fangs or the crossed-out eyes)
+  e.face = {away: false, right: !toRight};
+}
+function bitePositions() {   // where LamBert and Wolfy are drawn during the bite: [[lx, ly], [wx, wy]]
+  const e = bite.e, sep = bite.sep, u = biteU(), L = biteLunge();
+  const sv = [(sep[0] - sep[1]) * .866 * A, (sep[0] + sep[1]) * .5 * A];   // the screen direction from LamBert to Wolfy, for one column
+  let lp, wp;
+  if (bite.how === 'swap') { lp = hopPos(hop, Math.min(1, hop.t)); wp = hopPos(e.hp, Math.min(1, e.hp.t)); }
+  else { lp = P(pi + .5, pj + .5, h[pi][pj]); wp = lp.slice(); }
+  const push = bite.how === 'swap' ? 0 : .62;   // Wolfy is knocked back from LamBert's square, so that the two can be seen side by side
+  const topple = smooth((u - .7) / .3);
+  return [[lp[0] + sv[0] * (.46 * L - .02), lp[1] + sv[1] * (.46 * L - .02) - A * .40 * L],                       // LamBert leaps up onto Wolfy's neck
+          [wp[0] + sv[0] * push, wp[1] + sv[1] * push + (bite.impact ? Math.sin(u * 90) * A * .012 * (1 - topple) : 0)]];
+}
+function updateBite(dt) {
+  const b = bite, e = b.e;
+  b.t += dt; const u = biteU();
+  if (!b.sounds && u >= BITE_LUNGE[0]) {   // LamBert starts his lunge: he bleats (backwards) as he flies at Wolfy, and Wolfy howls as he dies right AFTER the bleat has ended, so that the two overlap as little as possible. Both are scheduled now, on the audio clock
+    b.sounds = true;
+    const bl = clipBuffers.bleatReversed, bleat = BITE_BLEAT_VOLUME > 0 && bl;
+    if (bleat) playClip('bleatReversed', BITE_BLEAT_VOLUME, BITE_BLEAT_RATE);
+    const howlDelay = bleat ? bl.duration / BITE_BLEAT_RATE : (BITE_LUNGE[1] - BITE_LUNGE[0]) * BITE_TIME;   // the howl starts when the bleat ends (or at the impact, if there is no bleat)
+    playClip('howl', HOWL_VOLUME, 1, howlDelay, HOWL_SLAIN[0], HOWL_SLAIN[1], HOWL_SLAIN[2]);
+  }
+  if (!b.impact && u >= BITE_LUNGE[1]) {   // the fangs go in: score and comic burst (the sounds were scheduled at the start of the lunge)
+    b.impact = true;
+    addScore(DRACULA_KILL_POINTS);
+    const q = bitePositions()[1]; coinTexts.push({x: q[0], y: q[1] - A * 1.15, t: 0, v: DRACULA_KILL_POINTS});
+  }
+  if (b.impact) b.burst += dt;
+  e.drain = b.impact ? smooth((u - BITE_LUNGE[1]) / .35) : 0;            // the colour drains out of him
+  e.xEyes = b.impact;                                          // his eyes become crosses
+  e.topple = smooth((u - .7) / .3);                            // and he topples over
+  e.toppleDir = bite.sep[0] - bite.sep[1] >= 0 ? 1 : -1;       // (away from LamBert: towards the right of the screen if Wolfy is to LamBert's right, else the left)
+  if (b.t >= BITE_TIME) endBite();
+}
+function endBite() {   // the bite is over: Wolfy's body starts to slide off the playing field and the game goes on
+  const b = bite, e = b.e; bite = null;
+  let ci, cj, z, dy = 0;
+  if (b.how === 'swap' && e.hp) {   // he was in the air: his body is somewhere between his two columns, and falls to the ground
+    const t = Math.min(1, e.hp.t); ci = e.hp.fi + (e.hp.ti - e.hp.fi) * t + .5; cj = e.hp.fj + (e.hp.tj - e.hp.fj) * t + .5;
+    z = h[e.hp.fi][e.hp.fj] + (h[e.hp.ti][e.hp.tj] - h[e.hp.fi][e.hp.fj]) * t; dy = -Math.sin(Math.PI * t) * A * .6;
+  } else { ci = e.i + .5; cj = e.j + .5; z = h[e.i][e.j]; }
+  e.hp = null; e.drop = null; e.hatch = 0; e.wait = 1e9;
+  // choose the slide direction: preferably the way LamBert pushed him (b.sep), else sideways, else back the way LamBert came, taking the first with no higher column in the path before the edge of the board; if every way is blocked, the preferred one (and he fades out at the wall)
+  const free = d => { for (let k = 1; k <= N + 1; k++) { const a = Math.floor(ci) + k * d[0], c = Math.floor(cj) + k * d[1]; if (a < 0 || c < 0 || a >= N || c >= N) return true; if (h[a][c] > z) return false; } return true; };
+  const side = DIRS.filter(d => d[0] * b.sep[0] + d[1] * b.sep[1] === 0).sort(() => Math.random() - .5);   // the two sideways directions
+  const opts = [b.sep, ...side, [-b.sep[0], -b.sep[1]]];   // away from LamBert, else sideways, and only as a last resort back past LamBert
+  const dir = opts.find(free) || b.sep;
+  e.corpse = {i: ci, j: cj, z, dy, di: dir[0], dj: dir[1], blocked: !free(dir), fade: 0, t: 0};
+  if (queued && !hop && rest <= 0) { const q = queued; queued = null; move(q[0], q[1]); }   // a key press made during the bite
+}
+function updateCorpse(e, dt) {   // the dead body slides across the grass in a straight line, drops down any steps, and falls off the edge of the playing field (or fades out against a higher column)
+  const c = e.corpse; c.t += dt; c.dy *= Math.exp(-10 * dt);
+  if (c.blocked && c.fade > 0) { c.fade += dt / .4; if (c.fade >= 1) e.dead = true; return; }
+  const sp = CORPSE_SLIDE[0] + CORPSE_SLIDE[1] * c.t;
+  c.i += c.di * sp * dt; c.j += c.dj * sp * dt;
+  const a = Math.floor(c.i), b = Math.floor(c.j);
+  if (a < 0 || b < 0 || a >= N || b >= N || h[a][b] <= 0) {   // off the field: it falls
+    const p = P(c.i, c.j, c.z); e.fall = {x: p[0], y: p[1] + c.dy, v: 0, back: c.i < 0 || c.j < 0}; return;
+  }
+  if (h[a][b] > c.z + .001) { c.fade = .001; return; }        // a higher column in the way: it stops and fades out
+  if (c.z > h[a][b]) c.z = Math.max(h[a][b], c.z - 7 * dt);   // a lower column: it slides down the step
+}
+function drawBiteEffect() {   // a comic burst where the fangs sink in: a small spiky star that pops out and fades, see-through so that the bite itself stays visible
+  if (!bite || !bite.impact) return;
+  const q = bitePositions()[1], sep = bite.sep, k = bite.burst;
+  const x = q[0] - (sep[0] - sep[1]) * .866 * A * .12, y = q[1] - A * .95 + (sep[0] + sep[1]) * .5 * A * -.12;   // Wolfy's neck, a little towards LamBert
+  const kk = k * .8 / BITE_TIME;   // the burst's timings were made for a bite of 0.8 s, so they are scaled to the real BITE_TIME
+  const grow = Math.min(1, kk / .09), fade = Math.max(0, 1 - Math.max(0, kk - .1) / .3);
+  if (fade <= 0) return;
+  g.save(); g.translate(x, y); g.globalAlpha = fade;
+  const R = A * (.16 + .2 * grow), n = 9;
+  g.beginPath();
+  for (let m = 0; m < n * 2; m++) { const a = m * Math.PI / n + .3, rr = m % 2 ? R * .45 : R; g.lineTo(Math.cos(a) * rr, Math.sin(a) * rr); }
+  g.closePath(); g.fillStyle = 'rgba(255,246,170,.45)'; g.fill(); g.lineWidth = 2; g.lineJoin = 'round'; g.strokeStyle = '#ff7a1a'; g.stroke();
+  g.restore();
+}
+
 function newLevel() {
   speed = Math.max(MIN_SPEED, LEVEL1_TIME * Math.pow(SPEED_STEP, level - 1)); special = specialFor(level); setBoardSize(special === 'bigBoard' ? BIG_N : NORMAL_N); syncLevelMenu();
   do { gen(); } while (!solvable()); eatenAt = h.map(r => r.map(() => null)); levelClock = 0; coinTexts = [];
@@ -1517,7 +1683,7 @@ const RIDE_SPEED = 4.7, RIDE_TOP = 1.5;   // ride speed in cube-heights per seco
 let pops = [];   // balloons that have burst
 function move(di, dj) {
   if (fall || pause || paused || over || dying > 0 || ride) return;
-  if (hop || rest > 0) { queued = [di, dj]; return; }   // remember one swipe or key press
+  if (hop || rest > 0 || bite) { queued = [di, dj]; return; }   // remember one swipe or key press (also during the bite on level 41)
   const ni = pi + di, nj = pj + dj;
   const ok = ni >= 0 && nj >= 0 && ni < N && nj < N && h[ni][nj] > 0;
   if (ok && h[ni][nj] - h[pi][pj] >= 2) {   // too high to hop up: he makes a little hop in place, so the player sees he tried
@@ -1525,7 +1691,7 @@ function move(di, dj) {
     return;
   }
   const balloon = balloons.find(d => d.i === pi && d.j === pj && d.dir[0] === di && d.dir[1] === dj);
-  hop = {fi: pi, fj: pj, ti: ni, tj: nj, ok, t: 0, balloon, back: !balloon && (ni < 0 || nj < 0)}; flameKick = 1;   // (the candle flame flickers on every hop)
+  hop = {fi: pi, fj: pj, ti: ni, tj: nj, ok, t: 0, balloon, back: !balloon && (ni < 0 || nj < 0)}; flameKick = 1; lastDir = [di, dj];   // (the candle flame flickers on every hop)
   facing = {away: di < 0 || dj < 0, right: dj < 0 || di > 0};   // he turns to face the way he hops
   sound('hop');
 }
@@ -1538,7 +1704,11 @@ function hopPos(p, t) {
 
 function landed() {
   flameKick = Math.max(flameKick, .6);
-  if (enemies.some(e => !e.hp && !e.fall && !e.drop && e.i === pi && e.j === pj)) { die(); return; }
+  const here = enemies.filter(e => !e.hp && !e.fall && !e.drop && !e.corpse && e.i === pi && e.j === pj);   // monsters standing on the square he has landed on
+  if (here.length) {
+    if (special === 'dracula' && here.every(e => e.kind === 'wolfy')) startBite(here[0], 'land');   // level 41: he lands on Wolfy and bites him (and goes on to eat the grass)
+    else { die(); return; }
+  }
   if (!seen[pi][pj]) { seen[pi][pj] = true; eatenAt[pi][pj] = levelClock; addScore(GRASS_POINTS); }
   if (coins && coins[pi][pj]) {   // special level 17: he picks up the coin on this patch
     coins[pi][pj] = false; const value = COIN_VALUES[Math.random() * COIN_VALUES.length | 0]; addScore(value); sound('coin');
@@ -1562,6 +1732,7 @@ function update(dt) {
     if (dying <= 0) { dying = 0; enemies = []; spawnT = FIRST_SPAWN * speed; if (lives <= 0) endGame(); else place(); }
     return;
   }
+  if (bite) { updateBite(dt); return; }   // level 41: the game freezes for the bite
   levelClock += dt;
   flameKick = Math.max(0, flameKick - dt * 3);
   if (!candleLit) candleOutT += dt; else if (special === 'night' && fall && fall.y >= fall.half) { candleLit = false; candleOutT = 0; }   // the candle goes out halfway down
@@ -1769,6 +1940,38 @@ function blob(cx, cy, r, fill, line) {   // a filled circle with an optional thi
 }
 
 // ---- LamBert: a black-faced lamb (white wool, dark face, ears and legs) ----
+// Dracula's cape and collar for LamBert on level 41. They are drawn inside drawPlayer's coordinate system: (0, 0) is where his feet touch, r is his size (A * .36).
+function capeHem(w1, hem, r, fl) {   // the scalloped hem of the cape, from right to left (the path continues from the right-hand corner and ends at the left-hand one)
+  const n = 4;
+  for (let k = 0; k < n; k++) { const x0 = w1 - 2 * w1 * k / n, x1 = w1 - 2 * w1 * (k + 1) / n; g.quadraticCurveTo((x0 + x1) / 2, hem + r * .28 + fl * (k % 2 ? 1 : -1), x1, hem - r * .12); }
+}
+function drawCapeBehind(r, fl) {   // seen from the front the cape hangs BEHIND him and flares out at the sides: crimson inside, a dark rim, a scalloped hem
+  const by = -r * .98, top = by - r * .85, hem = by + r * .8, w0 = r * .7, w1 = r * 1.5;
+  g.save(); g.lineJoin = 'round';
+  g.beginPath(); g.moveTo(-w0, top); g.lineTo(w0, top); g.lineTo(w1, hem - r * .12); capeHem(w1, hem, r, fl); g.closePath();
+  g.fillStyle = '#a3142e'; g.fill(); g.lineWidth = 2; g.strokeStyle = '#17141f'; g.stroke();
+  g.restore();
+}
+function drawCollarFront(hx, hy, hr) {   // the high stand-up collar behind his head: crimson inside, dark rim
+  g.save(); g.lineJoin = 'round';
+  for (const s of [-1, 1]) {
+    g.beginPath(); g.moveTo(hx + s * hr * .4, hy + hr * .9); g.lineTo(hx + s * hr * 1.2, hy + hr * .6); g.lineTo(hx + s * hr * 1.4, hy - hr * .7); g.lineTo(hx + s * hr * .95, hy - hr * .1); g.closePath();
+    g.fillStyle = '#c21d3a'; g.fill(); g.lineWidth = 1.6; g.strokeStyle = '#17141f'; g.stroke();
+  }
+  g.restore();
+}
+function drawCapeFront(r, fl) {   // seen from behind the cape covers his back, with a high collar standing up round his neck
+  const by = -r * .98, top = by - r * .4, hem = by + r * .8, w0 = r * .95, w1 = r * 1.45;
+  g.save(); g.lineJoin = 'round';
+  g.beginPath(); g.moveTo(-w0, top); g.lineTo(w0, top); g.lineTo(w1, hem - r * .12); capeHem(w1, hem, r, fl); g.closePath();
+  g.fillStyle = '#1d1927'; g.fill(); g.lineWidth = 2; g.strokeStyle = '#0e0c14'; g.stroke();
+  g.strokeStyle = '#34304a'; g.lineWidth = 1.5;   // folds
+  for (const k of [-.5, 0, .5]) { g.beginPath(); g.moveTo(k * w0, top + r * .25); g.lineTo(k * w1 * .9, hem); g.stroke(); }
+  g.beginPath(); g.moveTo(-r * 1.0, top + r * .15); g.lineTo(-r * .85, top - r * .38); g.lineTo(r * .85, top - r * .38); g.lineTo(r * 1.0, top + r * .15); g.closePath();   // the collar
+  g.fillStyle = '#1d1927'; g.fill(); g.lineWidth = 2; g.strokeStyle = '#0e0c14'; g.stroke();
+  g.beginPath(); g.moveTo(-r * .85, top - r * .38); g.lineTo(r * .85, top - r * .38); g.lineWidth = 3.5; g.strokeStyle = '#c21d3a'; g.stroke();   // its crimson rim
+  g.restore();
+}
 function drawPlayer(x, y, still) {   // (x, y) is the point where his feet touch; still = standing and facing us (for the lives icons)
   const r = A * .36, dx = still || facing.right ? 1 : -1, away = !still && facing.away;
   const WOOL = '#ffffff', OUT = '#c9c2d0', DARK = '#3f343c', PINK = '#e9a3b5';
@@ -1779,7 +1982,12 @@ function drawPlayer(x, y, still) {   // (x, y) is the point where his feet touch
   else if (fall) ears = -1;
   else if (bump) { stretch = .16 * Math.sin(Math.PI * bump.t); ears = Math.cos(Math.PI * bump.t); }   // the little hop in place
   else if (rest > 0) { stretch = -.14 * rest / (LAMBERT_REST * speed); ears = .5 * rest / (LAMBERT_REST * speed); }
+  const drac = special === 'dracula' && !still;   // level 41: LamBert is a vampire dressed as Dracula: a cape with a high collar, his normal dark face, red eyes and fangs
+  const lunge = drac && bite ? biteLunge() : 0, mouth = drac && bite ? biteMouth() : 0;   // the bite (see startBite): how far he has lunged onto Wolfy's neck, and how wide his mouth is open
+  if (lunge) { stretch = .14 * lunge; ears = -.8 * lunge; }
+  const flutter = r * .07 * Math.sin(performance.now() / 150) + (hop ? stretch * r * 1.6 : 0);   // the hem of the cape flutters, and lifts while he hops
   g.save(); g.translate(x, y); g.scale(1 - stretch * .6, 1 + stretch);
+  if (drac && !away) drawCapeBehind(r, flutter);
   g.fillStyle = DARK;   // legs
   for (const s of [-1, 1]) { g.beginPath(); g.ellipse(s * r * .34 + dx * r * .08, -r * .3, r * .15, r * .3, 0, 0, 7); g.fill(); }
   const by = -r * .98;   // centre of the woolly body
@@ -1790,7 +1998,7 @@ function drawPlayer(x, y, still) {   // (x, y) is the point where his feet touch
     if (night) drawPajamas();   // (on the night level the pyjamas go over the wool, but under the tail)
     if (away) blob(-dx * r * .3, by + r * .5, r * .26, '#ffffff', '#b9aebf');   // little tail, seen from behind: slightly to the side OPPOSITE to the way he faces (it was on the same side, which looked wrong)
   };
-  const hx = dx * r * .2, hy = by - r * (away ? .75 : .3), hr = r * .7;   // big round head (higher up on screen when seen from behind, since it is farther away)
+  const hx = dx * r * .2 + dx * lunge * r * .3, hy = by - r * (away ? .75 : .3) + lunge * r * .1, hr = r * .7;   // big round head (higher up on screen when seen from behind, since it is farther away)
   const drawHead = () => {
   for (const s of [-1, 1]) {   // ears stick out to the sides and flop with the hop
     g.save(); g.translate(hx + s * hr * .85, hy - hr * .05 + ears * r * .08);
@@ -1799,16 +2007,25 @@ function drawPlayer(x, y, still) {   // (x, y) is the point where his feet touch
     if (!away) { g.beginPath(); g.ellipse(0, hr * .3, hr * .13, hr * .34, 0, 0, 7); g.fillStyle = PINK; g.fill(); }
     g.restore();
   }
-  blob(hx, hy, hr, away ? WOOL : DARK, away ? OUT : null);   // from behind you see wool, from the front a dark face
+  blob(hx, hy, hr, away ? WOOL : DARK, away ? OUT : null);   // from behind you see wool, from the front a dark face (Dracula keeps both: the owner found a pale Dracula face odd)
   for (const [tx, ty, tr] of [[0, -.85, .4], [-.42, -.72, .3], [.42, -.72, .3]]) blob(hx + tx * hr, hy + ty * hr, tr * hr, WOOL, OUT);   // woolly top-knot
   if (!away) {   // face
     const ex = hx + dx * hr * .12;
     for (const s of [-1, 1]) {
       blob(ex + s * hr * .38, hy - hr * .08, hr * .22, '#ffffff');                        // eye
-      blob(ex + s * hr * .38 + dx * hr * .05, hy - hr * .06, hr * .11, '#1b1620');        // pupil
+      if (drac) blob(ex + s * hr * .38 + dx * hr * .05, hy - hr * .06, hr * .16, '#d6203f');   // Dracula: red irises
+      blob(ex + s * hr * .38 + dx * hr * .05, hy - hr * .06, hr * (drac ? .08 : .11), '#1b1620');        // pupil
+      if (drac) { g.beginPath(); g.moveTo(ex + s * hr * .38 + s * hr * .26, hy - hr * .42); g.lineTo(ex + s * hr * .38 - s * hr * .2, hy - hr * .24); g.lineWidth = Math.max(1.2, hr * .1); g.strokeStyle = '#17141f'; g.stroke(); }   // a stern brow, sloping down towards the nose
     }
     g.beginPath(); g.ellipse(hx + dx * hr * .22, hy + hr * .38, hr * .34, hr * .22, 0, 0, 7); g.fillStyle = '#6d5b69'; g.fill();   // muzzle
     blob(hx + dx * hr * .22, hy + hr * .3, hr * .1, PINK);                                   // nose
+    if (drac) {   // Dracula's mouth and fangs (the mouth is open during the bite, and the fangs grow)
+      const mx = hx + dx * hr * .22, my = hy + hr * .38;
+      if (mouth > .02) { g.beginPath(); g.ellipse(mx, my + hr * .2 + mouth * hr * .06, hr * .27, hr * (.05 + .2 * mouth), 0, 0, 7); g.fillStyle = '#6a0f24'; g.fill(); }
+      else { g.beginPath(); g.moveTo(mx - hr * .2, my + hr * .2); g.quadraticCurveTo(mx, my + hr * .28, mx + hr * .2, my + hr * .2); g.lineWidth = 1.2; g.strokeStyle = '#241a28'; g.stroke(); }
+      const fl = hr * (.4 + .25 * mouth);   // fang length
+      for (const s of [-1, 1]) { const fx = mx + s * hr * .13; g.beginPath(); g.moveTo(fx - hr * .08, my + hr * .18); g.lineTo(fx + hr * .08, my + hr * .18); g.lineTo(fx, my + hr * .18 + fl); g.closePath(); g.fillStyle = '#ffffff'; g.fill(); g.lineWidth = .9; g.strokeStyle = '#8f869e'; g.stroke(); }
+    }
   }
   };
   const drawPajamas = () => {   // blue and white striped pyjamas over the woolly body (the wool outline stays fluffy)
@@ -1859,7 +2076,7 @@ function drawPlayer(x, y, still) {   // (x, y) is the point where his feet touch
     for (const s of [-1, 1]) blob(s * r * .12, by - r * 1.64, r * .2, DARK);   // hooves wrapped around the string
   };
   const arms = hanging ? drawArms : () => {};
-  if (away) { if (night) drawCandle(); arms(); drawHead(); drawBody(); } else { drawBody(); arms(); drawHead(); }   // from behind the body is nearer than the head, so it covers part of it; and then the candle he holds out in front of him is behind his body, which hides part of it
+  if (away) { if (night) drawCandle(); arms(); drawHead(); drawBody(); if (drac) drawCapeFront(r, flutter); } else { drawBody(); arms(); if (drac) drawCollarFront(hx, hy, hr); drawHead(); }   // from behind the body is nearer than the head, so it covers part of it; and then the candle he holds out in front of him is behind his body, which hides part of it
   if (night) { drawCap(); if (!away) drawCandle(); }
   g.restore();
 }
@@ -1932,10 +2149,12 @@ function hopDepth(p) {   // depth of something partway through the hop p
 }
 function playerDepth() {
   if (ride) return 1e6;   // riding above everything
+  if (bite) return 1e5;   // level 41: during the bite LamBert is in front of Wolfy
   if (hop) return hopDepth(hop);
   return depth(pi + .5, pj + .5, h[pi][pj]);
 }
 function enemyDepth(e) {   // the extra .01 puts a monster in front of LamBert when they are on the same spot
+  if (e.corpse && !e.fall) return depth(e.corpse.i, e.corpse.j, e.corpse.z) + .01;
   return (e.hp ? hopDepth(e.hp) : depth(e.i + .5, e.j + .5, h[e.i][e.j])) + .01;
 }
 
@@ -1964,7 +2183,8 @@ function drawWorld() {   // everything except the sky and the score, buttons and
   const behind = (hop && hop.back && hop.t >= .5) || (fall && fall.back);
   const drawMe = () => {
     if (over) return;
-    if (ride) { const p = ridePos(); drawPlayer(p[0], p[1]); }
+    if (bite) { const p = bitePositions()[0]; drawPlayer(p[0], p[1]); }
+    else if (ride) { const p = ridePos(); drawPlayer(p[0], p[1]); }
     else if (hop) { const p = hopPos(hop, Math.min(1, hop.t)); drawPlayer(p[0], p[1]); }
     else if (fall) drawPlayer(fall.x, fall.y);
     else {
@@ -1984,6 +2204,7 @@ function drawWorld() {   // everything except the sky and the score, buttons and
   actors.sort((a, b) => a.d - b.d);   // farthest first
   actors.forEach(a => a.draw());
   if (special === 'birds' && !over) drawActiveBirdy();   // Birdy flies in front of everything (and, like the balloons, in front of the score and the logo)
+  if (bite) drawBiteEffect();   // level 41: the comic burst of the bite
 }
 
 function drawHud() {   // the score, level, logo and extra lives: drawn BEFORE the world, so that balloons, Birdy, LamBert and the monsters cover them if they get in the way (the cubes never reach them: the structure always starts below y = 105)
@@ -2046,6 +2267,11 @@ const HOWL_VOLUME = 0.2;   // volume of the recorded howl when Wolfy falls (0 to
 const CROW_VOLUME = 0.8;    // volume of Birdy's recorded crow (0 to 1); the recording is fairly quiet, so this is higher than the others. The recording has four caws, at about 0 to 0.5 s, 0.65 to 1.2 s, 1.3 to 1.9 s and 2.0 to 2.5 s; Birdy uses slices of it:
 const CROW_LANDS = [0, 1.2], CROW_STARTLED = [1.25, 0.65], CROW_ANGRY = [2.0, 0.5], CROW_ANGRY_RATE = 0.9;   // [start, length] in seconds of the recording: the first two caws when he lands, the third when he is startled, the last (played 10% slower and lower) when he is cross
 const GROWL_VOLUME = 0.3;   // volume of the recorded growl while Wolfy's costume shakes (0 to 1)
+function reversedCopy(buf) {   // the same recording played backwards (used for the bleat when LamBert bites Wolfy on level 41)
+  const out = audio.ctx.createBuffer(buf.numberOfChannels, buf.length, buf.sampleRate);
+  for (let c = 0; c < buf.numberOfChannels; c++) { const a = buf.getChannelData(c), b = out.getChannelData(c); for (let i = 0, n = a.length; i < n; i++) b[i] = a[n - 1 - i]; }
+  return out;
+}
 function loadClips() {
   if (!audio.ctx || typeof SOUND_CLIPS === 'undefined') return;
   for (const name in SOUND_CLIPS) {
@@ -2054,16 +2280,16 @@ function loadClips() {
     try {
       const bin = atob(SOUND_CLIPS[name]), bytes = new Uint8Array(bin.length);
       for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
-      audio.ctx.decodeAudioData(bytes.buffer, buf => { clipBuffers[name] = buf; }, () => {});   // callback form: works in every Safari
+      audio.ctx.decodeAudioData(bytes.buffer, buf => { clipBuffers[name] = buf; if (name === 'bleat') clipBuffers.bleatReversed = reversedCopy(buf); }, () => {});   // callback form: works in every Safari
     } catch (err) {}
   }
 }
-function playClip(name, vol, rate, delay, offset, dur) {   // play a recorded clip; returns false if it is not ready (the caller then uses a synthesized sound). rate (default 1) changes speed and pitch together (0.8 = slower and lower); delay (default 0) is seconds to wait before it starts; offset and dur (default: the whole clip) play only a slice of the clip, in seconds of the recording, with a short fade at the end so that the cut does not click
+function playClip(name, vol, rate, delay, offset, dur, fade) {   // play a recorded clip; returns false if it is not ready (the caller then uses a synthesized sound). rate (default 1) changes speed and pitch together (0.8 = slower and lower); delay (default 0) is seconds to wait before it starts; offset and dur (default: the whole clip) play only a slice of the clip, in seconds of the recording, with a short fade at the end so that the cut does not click
   if (!audio.on || !audio.ctx || !clipBuffers[name]) return false;
   const c = audio.ctx, t0 = c.currentTime + (delay || 0), r = rate || 1, src = c.createBufferSource(), gn = c.createGain();
   src.buffer = clipBuffers[name]; gn.gain.setValueAtTime(vol, t0); src.playbackRate.value = r;
   src.connect(gn); gn.connect(c.destination);
-  if (dur) { const end = t0 + dur / r; gn.gain.setValueAtTime(vol, Math.max(t0, end - .06)); gn.gain.linearRampToValueAtTime(0, end); src.start(t0, offset || 0, dur); }
+  if (dur) { const end = t0 + dur / r; gn.gain.setValueAtTime(vol, Math.max(t0, end - (fade || .06))); gn.gain.linearRampToValueAtTime(0, end); src.start(t0, offset || 0, dur); }
   else src.start(t0, offset || 0);
   return true;
 }
