@@ -53,7 +53,7 @@ html,body{touch-action:none;overscroll-behavior:none;-webkit-user-select:none;us
 
    WHAT IS LEFT TO DO BEFORE SUBMITTING TO CRAZYGAMES (none of this is done yet; verify every requirement against the CURRENT docs at
    https://docs.crazygames.com , especially /requirements/intro and /requirements/technical, because rules change):
-   1. Finish the special levels the owner wants (section 14): all the special levels the owner has designed so far are built (23 Birdy, 29 wolfPack and 31 rain were added in the second chat; he has played 23, 29 and 31 and liked them); still to build: 43 lamBelle (specified in section 14; 37 wolfCubs and 41 dracula were built in the third chat); after 43 not decided: they could combine earlier ideas; there is
+   1. Finish the special levels the owner wants (section 14): all the special levels the owner has designed so far are built (23 Birdy, 29 wolfPack and 31 rain were added in the second chat; he has played 23, 29 and 31 and liked them); every special level up to 43 is built (37 wolfCubs, 41 dracula and 43 lamBelle were built in the third chat); still saved for later: the rival ram of level 43 (section 14). THE OWNER DECIDED THAT HE IS DONE CREATING NEW SPECIAL LEVELS: from level 47 on the special levels COMBINE the existing features (COMBOS in the code, see section 14): he made 47 to 71 himself and asked Claude to make up the rest up to level 200 (73 to 199, all built, with 3 or 4 features each from 73) and random combinations beyond 200; there is
       also the future idea of three small Wolfys popping out of the costume. He wants to try them one at a time and play-test each.
    2. Add the CrazyGames SDK (a script tag that goes before the game's own script; it only works on crazygames.com and on localhost). Write the game so it
       also works when the SDK is absent (test with something like typeof window.CrazyGames), so one file works on GitHub Pages and on CrazyGames. Hook up:
@@ -78,7 +78,7 @@ html,body{touch-action:none;overscroll-behavior:none;-webkit-user-select:none;us
    synthesized sounds, pause, top-10 high scores, tufts of grass, a speed ramp (each level 1% faster; LEVEL1_TIME = 1.2 makes level 1 a bit
    slower than the original tuning; BOTH SWITCHED OFF in the second chat: SPEED_STEP = 1 and LEVEL1_TIME = 1, see 'SPEED RAMP' in section 7/14, because the owner found level 1 too slow and boring and the later levels just too fast; he will make
    higher levels harder some other way later, maybe with more monsters), and BUILT special levels on the secret PRIME-NUMBER schedule (it was the Fibonacci numbers until the owner changed it in the second chat, because they came too rarely): 1 red balls only (no Wolfy yet), 3 black balls, 5 angry costume, 7 regrowing grass, 11 Super Wolfy,
-   13 big 8 x 8 board with four balloons, 17 gold coins, 19 night with a candle (a lot of art and lighting code), 23 Birdy the crow, who pecks the balloons, 29 the wolf pack, 31 a thunderstorm (the last three added in the second chat), 37 the three small Wolfys and 41 LamBert as Dracula (both added in the third chat). The owner has played the game to about level 60
+   13 big 8 x 8 board with four balloons, 17 gold coins, 19 night with a candle (a lot of art and lighting code), 23 Birdy the crow, who pecks the balloons, 29 the wolf pack, 31 a thunderstorm (the last three added in the second chat), 37 the three small Wolfys, 41 LamBert as Dracula and 43 LamBelle (all three added in the third chat). The owner has played the game to about level 60
    and liked it. He tunes numbers by feel and ears: expect him to say 'a little too loud / fast / easy'; each is a named constant.
 
    HOW THE FIRST CHAT WORKED (so you can work the same way):
@@ -215,7 +215,7 @@ html,body{touch-action:none;overscroll-behavior:none;-webkit-user-select:none;us
    The owner prefers simple synthesized bleeps and bloops, like 1980s video games, so MOST sounds are made in code
    with the Web Audio API: a soft tick for each hop (there is deliberately NO sound for eating grass), a very quiet
    bounce for the balls (many balls bounce at once, so it is also limited to one every 90 ms), a soft pop for the
-   balloon (the owner found the first one too harsh and loud), Birdy's caws on level 23 (slices of a recorded crow) and a tiny synthesized tap when he pecks, the thunder and the soft hiss of rain on level 31 (synthesized from noise), the three high-pitched growls of the cubs on level 37 (the growl clip again, faster) and a cub's high howl when he falls, and the howl of level 41 when LamBert bites Wolfy (the howl clip cut off after 1.0 s, with the bleat clip played backwards over it; a synthesized bite sound was removed at the owner's request), a howl when Wolfy falls (a recording, see below), a bleat ('baa') when a monster catches LamBert, a little bonk when he tries to hop too
+   balloon (the owner found the first one too harsh and loud), Birdy's caws on level 23 (slices of a recorded crow) and a tiny synthesized tap when he pecks, the thunder and the soft hiss of rain on level 31 (synthesized from noise), the three high-pitched growls of the cubs on level 37 (the growl clip again, faster) and a cub's high howl when he falls, a soft twinkle when LamBelle appears and a sweet three-note chime when LamBert catches her on level 43 (both synthesized), and the howl of level 41 when LamBert bites Wolfy (the howl clip cut off after 1.0 s, with the bleat clip played backwards over it; a synthesized bite sound was removed at the owner's request), a howl when Wolfy falls (a recording, see below), a bleat ('baa') when a monster catches LamBert, a little bonk when he tries to hop too
    high, a chime for an extra life and a jingle for a cleared level. No music.
    VOLUMES: the synthesized sounds all go through tone() and noiseBurst(), which multiply their volume by SOUND_BOOST
    (2.5; the owner found them too quiet next to the recorded bleat). The recorded clips (BLEAT_VOLUME, GROWL_VOLUME, HOWL_VOLUME)
@@ -295,12 +295,12 @@ html,body{touch-action:none;overscroll-behavior:none;-webkit-user-select:none;us
    Constants (N, timings, colors) -> canvas size and projection P() -> gen() board generator -> solvable() ->
    place/newLevel (with setBoardSize, specialFor) -> move() (input) -> addScore() (points and extra lives), high scores (loadScores, qualifies, endGame, submitName), landed(), die(), update() (game logic,
    one call per frame) -> monsters (spawn, decide, chase, reachableFrom, doomedHop, hopTo, updateEnemies,
-   checkSwap) -> balloons and the ride (makeBalloons, startRide, updateRide, ridePos) -> the cubs of level 37 (cubsFrom, cubStep, cubSafeSteps) -> the Dracula level 41 (fleeStep, startBite, updateBite, endBite, updateCorpse, drawBiteEffect) -> Birdy on level 23 (updateBirdy, birdyPos, birdyPerchSpot, balloonCenter, drawBirdy, drawActiveBirdy) -> sound (sound, tone,
+   checkSwap) -> balloons and the ride (makeBalloons, startRide, updateRide, ridePos) -> the cubs of level 37 (cubsFrom, cubStep, cubSafeSteps) -> the Dracula level 41 (fleeStep, startBite, updateBite, endBite, updateCorpse, drawBiteEffect) -> LamBelle on level 43 (updateBelle, startLove, updateLove, drawBelle, drawLoveEffect) -> Birdy on level 23 (updateBirdy, birdyPos, birdyPerchSpot, balloonCenter, drawBirdy, drawActiveBirdy) -> sound (sound, tone,
    noiseBurst, loadClips, playClip, toggleSound, drawSpeaker, togglePause, drawPauseButton, drawPausedOverlay) -> keyboard and touch handlers -> drawing (drawSky, drawCubes (with tufts), drawScoreTable,
    drawPlayer = LamBert, drawWolfy, drawCostume, drawRedBall, drawBalloon, drawPops, drawLogo, drawLives, draw)
    -> the frame loop. (Function declarations are hoisted, so the order in the file is only roughly this.)
    Main state: c, h, seen (eaten patches), pi/pj (LamBert's column), hop, fall, ride, bump, rest, queued, facing,
-   enemies (kinds 'red', 'costume', 'wolfy'), balloons, birdy (level 23), storm (level 31), bite (level 41), pops, cracks, levelSeed, score, lives, level, dying,
+   enemies (kinds 'red', 'costume', 'wolfy'), balloons, birdy (level 23), storm (level 31), bite (level 41), belle and love (level 43), pops, cracks, levelSeed, score, lives, level, dying,
    pause, paused, over, highScores, entering, lastRank, overT, speed, special, jumped, levelClock, eatenAt, N, A, audio. Characters are drawn from the point where their feet touch a column top. Naming: LamBert's
    constants start LAMBERT_, Wolfy's WOLFY_, the balloons' BALLOON_; a 'costume' is the woolly ball that becomes Wolfy.
 
@@ -308,7 +308,7 @@ html,body{touch-action:none;overscroll-behavior:none;-webkit-user-select:none;us
    ----------------------
    Sound effects are done (see 7b) but the author of the code has never heard them: expect to tune volumes.
    Difficulty that grows with the level (1% faster per level) and variety in the higher levels (special levels) are
-   largely built: see section 14 (43 is planned and specified, not built; everything up to 41 is built). Still open: tuning after more play-testing, and everything in the CrazyGames to-do list in section 0. Worth re-checking after
+   largely built: see section 14 (everything is built; the only thing saved for later is level 43's rival ram). Still open: tuning after more play-testing, and everything in the CrazyGames to-do list in section 0. Worth re-checking after
    any change: how the screen fits on an iPhone held upright, that balloons are not hidden by cubes on odd
    shapes, and that every level can still be finished. Visual polish is done in small steps and the owner
    reviews each step before the next.
@@ -358,7 +358,7 @@ html,body{touch-action:none;overscroll-behavior:none;-webkit-user-select:none;us
    internal (SPECIALS) and are never shown to the player; newLevel() sets 'special' to the name (or 'unassigned' for a special level that
    has no feature yet, or null on an ordinary level). Levels between the specials are ordinary (only the speed ramp applies).
    If ideas run out, features can be COMBINED (the owner's example: N = 8 together with night mode).
-   The features (the owner's design). BUILT so far: 1, 3, 5, 7, 11, 13, 17, 19, 23, 29, 31, 37 and 41 (marked BUILT below); the others are planned only:
+   The features (the owner's design). BUILT so far: 1, 3, 5, 7, 11, 13, 17, 19, 23, 29, 31, 37, 41 and 43, and 47 as a combination (marked BUILT below); the others are planned only:
      1   redOnly (BUILT, added in the second chat): there is no Wolfy on level 1, only red balls (spawn() never makes a costume ball when special is
          'redOnly'). The owner thought the game would be better if a new player is not chased by a wolf on the very first level; Wolfy makes his
          first appearance on level 2, which is an ordinary level (2 is the ONE prime number that is not special).
@@ -496,9 +496,45 @@ html,body{touch-action:none;overscroll-behavior:none;-webkit-user-select:none;us
          * THE DRACULA LOOK (drawPlayer, only on this level and not on the extra-lives icons): a crimson-lined black cape with a scalloped hem that flutters (hanging behind him, flaring at the sides, when seen from the front; covering his back, with
            a crimson-rimmed collar, from behind), a high stand-up collar, his NORMAL dark face and woolly top-knot (the first version had a PALE face and slicked-back black hair with a widow's peak so that the peak would stand out, but the owner found a white face odd on LamBert: do not bring it back), red irises with stern brows, and two white fangs under the muzzle. He is still a lamb underneath (white wool body, ears).
          IDEAS NOT DONE: a few little bats flying off when he kills; blood is deliberately not shown (the drain to pale gray keeps it kid-friendly); Wolfy shrinking as he is drained.
-     43  lamBelle (PLANNED, NOT BUILT; the owner's idea): a very pretty EWE with a BOW IN HER HAIR appears and hops randomly around the board. Her name is LamBelle, but the player is not told this. If LamBert catches her, a
-         LOVE HEART is shown and he gets +1000 points. LATER, maybe (the owner said to save it): a rival RAM who appears and tries to mate with LamBelle before LamBert gets to her. In SPECIALS as 'lamBelle'.
-     After 43: not decided; combine earlier features (for example bigBoard with night).
+     43  lamBelle (BUILT in the third chat; the owner has not played it yet; his idea): a very pretty EWE with a BOW IN HER HAIR appears and hops randomly around the board. Her name is LamBelle, but the player is never told. If LamBert catches
+         her, a LOVE HEART is shown and he gets points (the owner first said +1000, then changed it to +1500). The block 'Special level 43' above newLevel() has it all: belle, belleT, belleCaught, love, spawnBelle, belleSteps, updateBelle, startLove, lovePositions, updateLove, endLove,
+         drawBelle, drawHeart, drawLoveEffect, drawBow, and the BELLE_ / LOVE_TIME constants. The level otherwise plays like an ordinary one (red balls, costume balls, Wolfy); LamBelle is harmless and she and the monsters ignore each other.
+         * ENTRANCE: BELLE_FIRST = 5 s after the level starts she appears on a random column that LamBert can reach (preferably 3 or more hops away from him) with a pop (she scales up) and a few twinkling stars and a soft 'twinkle' sound.
+         * MOVEMENT: she hops at random (BELLE_HOP = 0.25 s, BELLE_REST = 0.3 s: a cycle of 0.55 s; LamBert's is 0.4 s and Wolfy's 0.5 s), up at most one level like LamBert and down any amount, but only onto columns that LamBert can still reach
+           (belleSteps(), using lambDist() from level 41), so that she cannot wander into a pit and become uncatchable. She never leaves the board.
+         * CATCHING HER: any contact counts, as for Wolfy on level 41: LamBert lands on her column, she lands on his, or they hop towards each other's columns (the swap). She cannot be caught again: there is one LamBelle per level (belleCaught).
+         * THE LOVE SCENE (LOVE_TIME = 2.0 s; the whole game freezes, as in the bite, and a key press made meanwhile is remembered): they stand side by side facing the camera and each other, hopping for joy; at 12% of the time a big pink HEART pops up
+           above them (easeOutBack), pulses and then floats away, 11 little hearts float up in turn, the score goes up by BELLE_POINTS = 1500 (the owner's choice, to differ from the 1000 for a Wolfy killed on level 41) with a '+1500' text and a sweet rising three-note 'love' chime; from 72% of the time LamBelle fades
+           away, and she is gone for the rest of the level. Her cheeks blush more during the scene.
+         * HER LOOK (drawPlayer's fourth argument, 'belle'; she is the same lamb as LamBert so that they obviously belong together): the same white wool and dark face, plus a pink BOW on her top-knot (drawBow), long PINK eyelashes (dark ones would
+           not show on her dark face), a little larger eyes and blushing cheeks. She has her own pose (belle.face, belle.hp, belle.wait), not LamBert's globals.
+         * HOW EASY SHE IS (Claude measured, a chasing LamBert on seeded boards): a deliberate chaser catches her about 3 to 4 seconds after she appears (median 2.8 s for a perfect chaser, 3.7 s for one who needs 0.5 s per hop); a faster LamBelle
+           (BELLE_REST 0.15) makes no real difference, because a random walker is easy to catch whatever her speed. If the owner wants her more elusive: make her hop AWAY from LamBert some of the time (fleeStep() of level 41 is the model).
+         SAVED FOR LATER (the owner said so): a rival RAM who appears and tries to mate with LamBelle before LamBert gets to her.
+     47  angryCostume+regrow (BUILT in the third chat as the first COMBINED level; the owner has not played it yet): the angry costume ball of level 5 (it hops 1.5 times faster, shakes and growls all the way down) together with the regrowing grass
+         of level 7 (8, 16 and 24 s). The owner's words: 'make level 47 a combination of levels 5 and 7. If that seems to work out well, I will supply you with a longer list of special levels to combine for higher special levels.'
+     HOW COMBINED LEVELS WORK (added in the third chat): the game no longer has ONE special feature per level. newLevel() sets 'specials', a Set of feature names, from featuresFor(level) (which is COMBOS[level] if the level is listed there, else the single
+         name in SPECIALS, else 'unassigned'), and the game code asks sp('name') whether the current level has a feature. ALL the old tests of the form  special === 'name'  were converted to sp('name') (37 of them); 'special' itself is now only a LABEL
+         ('birds', or 'angryCostume+regrow') used by the test menu and the tests: NEVER TEST IT IN GAME CODE, always use sp(). To define a new combination just add a line to COMBOS, for example  53: ['bigBoard', 'coins'].
+         WHAT CAN BE COMBINED: ANY NUMBER of features (the owner asked whether three or four are possible: yes; the hand-made list uses 2, 3 and 4), as long as no pair is in CLASHES. Claude PLAYED ALL 78 PAIRS of features (every one except
+         redOnly) for 25 s of game time each with a bot (it hops about, chases LamBelle and, on a Dracula level, Wolfy; costume balls are forced to hatch now and then; the drawing is on) and NONE of them crashed: the clashes below are clashes of
+         looks and gameplay. THE CLASHES (CLASHES in the code): night + dracula (two costumes for LamBert), night + lamBelle (she is lost in the dark), night + rain (the rain's lightning bolts and rainbow are drawn in the sky that the night
+         level replaces), superWolfy + wolfCubs (the cubs would inherit the Super Wolfy flag: cubsFrom() now also clears it), regrow + rain (the same thing twice), bigBoard + regrow and bigBoard + rain (UNCLEARABLE: the board has about 50 patches
+         and needs roughly 26 s of perfect hopping to eat them all, and the grass is back after 24 s or 18 s), blackBalls + wolfPack (the wolf pack has no red balls) and wolfPack + dracula (no red balls and a harmless Wolfy: nothing left to
+         fear). redOnly is never combined. Night + birds, night + coins and night + superWolfy (glowing red eyes in the dark!) look fine: the night level draws the whole of drawWorld() on its own layer, so Birdy, the bite and the love
+         scene are all there, just darkened. BIG-BOARD + REGROW OR RAIN IS THE ONE TO REMEMBER if the owner adds combinations by hand: it cannot be cleared.
+     THE COMBINATIONS (COMBOS in the code, with a one-line comment on each; the first six are the owner's, the rest were made up by Claude in the third chat at the owner's request: 'think of some good combos for me ... avoid special levels
+         that will obviously clash ... fill up all the special levels up to about level 200, and beyond 200 you could just choose randomly selected combos'). The aims: the difficulty builds up (2 features at first, then 3, then 4 from 103); every feature
+         appears 7 to 12 times in the list 47 to 199; there is a gentler 'bonus' level now and then (those with coins, LamBelle or Dracula); the hardest is the finale at 199 (a big board, a wolf pack of Super Wolfys, angry costumes).
+         47 angryCostume+regrow, 53 bigBoard+birds, 59 coins+wolfPack, 61 rain+superWolfy, 67 dracula+birds, 71 lamBelle+coins (all the owner's), 73 night+coins+wolfCubs, 79 night+superWolfy+birds, 83 rain+lamBelle+coins, 89 bigBoard+angryCostume+wolfCubs,
+         97 dracula+regrow+wolfCubs, 101 blackBalls+bigBoard+superWolfy, 103 coins+birds+angryCostume+regrow, 107 lamBelle+wolfCubs+blackBalls, 109 rain+wolfCubs+blackBalls, 113 night+angryCostume+blackBalls+coins, 127 bigBoard+wolfPack+lamBelle,
+         131 dracula+superWolfy+regrow+coins, 137 night+wolfPack+angryCostume, 139 rain+dracula+lamBelle+birds, 149 bigBoard+superWolfy+angryCostume+coins, 151 regrow+wolfCubs+angryCostume+dracula, 157 night+superWolfy+wolfPack+coins,
+         163 rain+superWolfy+wolfPack+lamBelle, 167 dracula+wolfCubs+blackBalls+birds, 173 bigBoard+wolfCubs+birds+blackBalls, 179 night+birds+angryCostume+superWolfy, 181 regrow+wolfPack+birds+coins, 191 rain+wolfCubs+angryCostume+lamBelle,
+         193 dracula+bigBoard+superWolfy+birds, 197 night+wolfCubs+angryCostume+blackBalls, 199 bigBoard+wolfPack+superWolfy+angryCostume.
+         All 32 combinations (47 to 199) and a sample of ten random ones were played by the bot without a crash, and four of the busiest were looked at on the screen. BEYOND 200 (COMBOS_UP_TO): every special level gets randomCombo(L): 3 or 4 features
+         picked at random from COMBO_POOL by a random generator seeded with the level number (so it is the same every time for the same level), never a clashing pair (checked for all 384 special levels up to 3000). The owner thinks nobody will play
+         beyond 200. The test menu lists levels 1 to 100 and the special levels from 101 to 200, so that every combination can be tried. A BUG THE BOT FOUND: newLevel() cleared the love scene but not a bite in progress, so a level that ended
+         during a bite (the clear timer runs in real time while the game is frozen) started the next level with a stale bite; newLevel() now clears both.
    Considered and NOT chosen: a board that slowly rotates (a turn around the vertical axis would hide LamBert behind the tall rear
    stacks; a left-right mirror flip would avoid that but changes the controls, so it is only a maybe); ice patches that make LamBert slide.
    TEST MENU (temporary): a pull-down at the top centre of the page (the HTML <select id="levelMenu">) jumps straight to any level at any time
@@ -533,13 +569,69 @@ let speed = 1;             // how long things take on this level, as a fraction 
 // Special levels are level 1 and the PRIME numbers from 3 on: 1, 3, 5, 7, 11, 13, 17, 19, 23, 29, 31, 37, 41, 43, 47, ... (level 2 is prime too, but it is NOT special: it is where Wolfy first appears, and it is an ordinary level).
 // (The schedule was the Fibonacci numbers 1, 3, 5, 8, 13, 21, 34, 55, 89, ... until the owner decided in the second chat that they came too rarely; 3 and 5 are on both schedules.) The game never says so: players are meant to spot the pattern.
 // Each special level gets its own feature, named here (the names are internal and never shown to the player). A special level with no name yet is 'unassigned'.
-const SPECIALS = {1: 'redOnly', 3: 'blackBalls', 5: 'angryCostume', 7: 'regrow', 11: 'superWolfy', 13: 'bigBoard', 17: 'coins', 19: 'night', 23: 'birds', 29: 'wolfPack', 31: 'rain', 37: 'wolfCubs', 41: 'dracula', 43: 'lamBelle'};   // (43 is planned but NOT built yet: until it is, that level plays like an ordinary one; see section 14)
+const SPECIALS = {1: 'redOnly', 3: 'blackBalls', 5: 'angryCostume', 7: 'regrow', 11: 'superWolfy', 13: 'bigBoard', 17: 'coins', 19: 'night', 23: 'birds', 29: 'wolfPack', 31: 'rain', 37: 'wolfCubs', 41: 'dracula', 43: 'lamBelle'};   // (all of these are built; the special levels from 47 on combine them: see section 14)
 const isPrime = n => { if (n < 2) return false; for (let d = 2; d * d <= n; d++) if (n % d === 0) return false; return true; };
 const isSpecialLevel = L => L === 1 || (L >= 3 && isPrime(L));   // 1, and the primes from 3 on
 const LEVEL_CLEAR_PAUSE = 1300;   // milliseconds that 'Level clear!' stays on the screen before the next level starts (the rain level uses the longer RAIN_CLEAR_PAUSE)
 function rampSpeed() { return speed / LEVEL1_TIME; }   // 'speed' without the level 1 slow-down: 1 on level 1, 0.99 on level 2, and so on (used by the grass regrowth times, which the owner set separately)
-function specialFor(L) { return isSpecialLevel(L) ? (SPECIALS[L] || 'unassigned') : null; }
-let special = null;        // the special feature of the current level (a name from SPECIALS, or 'unassigned'), or null on an ordinary level; set by newLevel()
+// COMBINED special levels (the owner's idea, from level 47 on): a level can have SEVERAL features at once (two, three or four: any number works), listed here by level number. A special level that is not listed here has the single feature
+// given by SPECIALS (or 'unassigned'), except that special levels BEYOND COMBOS_UP_TO get a RANDOM combination of 3 or 4 features (randomCombo: the same one every time for the same level). The first six combinations are the owner's own;
+// Claude made up the rest (73 to 199) in the third chat, trying to build up the difficulty, to mix the features evenly and to put a gentle 'bonus' level (coins, LamBelle, Dracula) in now and then.
+// CLASHES lists the pairs that must NEVER be combined. How they were found: Claude played every one of the 78 pairs of features (not redOnly) for 25 s of game time with a bot and the drawing switched on: NOTHING CRASHED, so these are
+// clashes of looks and gameplay, not of code: night with Dracula (two costumes for LamBert), night with LamBelle (she is lost in the dark), night with rain (the lightning bolts and the rainbow of the rain level are drawn in the sky that the
+// night level replaces), superWolfy with wolfCubs (the cubs would inherit the Super Wolfy flag), regrow with rain (the same thing twice), bigBoard with regrow or rain (UNCLEARABLE: an 8 x 8 board needs about 26 s of perfect hopping to eat
+// every patch, and the grass is back after 24 s or 18 s), blackBalls with wolfPack (the wolf pack has no red balls), and wolfPack with dracula (no red balls and a harmless Wolfy: nothing left to fear). 'redOnly' is never combined (it means
+// no Wolfy at all). Night with birds, with coins and with superWolfy (glowing red eyes!) look fine. Every feature is tested with sp('name'), never with the old single 'special' name.
+const CLASHES = [['night', 'dracula'], ['night', 'lamBelle'], ['night', 'rain'], ['superWolfy', 'wolfCubs'], ['regrow', 'rain'], ['bigBoard', 'regrow'], ['bigBoard', 'rain'], ['blackBalls', 'wolfPack'], ['wolfPack', 'dracula']];
+const COMBO_POOL = ['blackBalls', 'angryCostume', 'regrow', 'superWolfy', 'bigBoard', 'coins', 'night', 'birds', 'wolfPack', 'rain', 'wolfCubs', 'dracula', 'lamBelle'];   // the features that random combinations are made of
+const COMBOS_UP_TO = 200;   // special levels above this get random combinations: the owner thinks nobody will play that far
+const COMBOS = {
+  47: ['angryCostume', 'regrow'],                              // the owner's: levels 5 and 7
+  53: ['bigBoard', 'birds'],                                   // the owner's
+  59: ['coins', 'wolfPack'],                                   // the owner's
+  61: ['rain', 'superWolfy'],                                  // the owner's
+  67: ['dracula', 'birds'],                                    // the owner's
+  71: ['lamBelle', 'coins'],                                   // the owner's
+  73: ['night', 'coins', 'wolfCubs'],                          // a night hunt for little wolves, with coins to find in the dark
+  79: ['night', 'superWolfy', 'birds'],                        // haunted night: a Super Wolfy with glowing eyes, and crows
+  83: ['rain', 'lamBelle', 'coins'],                           // a gentle one: a rainy romance with coins, and a rainbow at the end
+  89: ['bigBoard', 'angryCostume', 'wolfCubs'],                // a big board with angry costumes and cubs
+  97: ['dracula', 'regrow', 'wolfCubs'],                       // the vampire hunts three cubs while the grass grows back
+  101: ['blackBalls', 'bigBoard', 'superWolfy'],               // falling black balls on a big board, with a Super Wolfy
+  103: ['coins', 'birds', 'angryCostume', 'regrow'],           // the first of four: busy, but with coins
+  107: ['lamBelle', 'wolfCubs', 'blackBalls'],                 // a gentler one: LamBelle, cubs and falling black balls
+  109: ['rain', 'wolfCubs', 'blackBalls'],                     // a storm with cubs and falling black balls
+  113: ['night', 'angryCostume', 'blackBalls', 'coins'],       // dark and chaotic
+  127: ['bigBoard', 'wolfPack', 'lamBelle'],                   // a pack on a big board, with LamBelle for a little hope
+  131: ['dracula', 'superWolfy', 'regrow', 'coins'],           // the vampire against a Super Wolfy
+  137: ['night', 'wolfPack', 'angryCostume'],                  // a pack in the dark
+  139: ['rain', 'dracula', 'lamBelle', 'birds'],               // a gentler one: a gothic romance in a storm, with crows
+  149: ['bigBoard', 'superWolfy', 'angryCostume', 'coins'],    // hard, with coins
+  151: ['regrow', 'wolfCubs', 'angryCostume', 'dracula'],      // a scramble in which the vampire can bite the cubs
+  157: ['night', 'superWolfy', 'wolfPack', 'coins'],           // the nightmare: three Super Wolfys in the dark
+  163: ['rain', 'superWolfy', 'wolfPack', 'lamBelle'],         // a storm and three Super Wolfys, with LamBelle for a little hope
+  167: ['dracula', 'wolfCubs', 'blackBalls', 'birds'],         // the vampire among cubs, black balls and crows
+  173: ['bigBoard', 'wolfCubs', 'birds', 'blackBalls'],        // a big board of cubs, crows and black balls
+  179: ['night', 'birds', 'angryCostume', 'superWolfy'],       // dark, with crows, angry costumes and a Super Wolfy
+  181: ['regrow', 'wolfPack', 'birds', 'coins'],               // a pack and a scramble, with crows and coins
+  191: ['rain', 'wolfCubs', 'angryCostume', 'lamBelle'],       // a storm of cubs and angry costumes, with LamBelle
+  193: ['dracula', 'bigBoard', 'superWolfy', 'birds'],         // the vampire on a big board, with a Super Wolfy and crows
+  197: ['night', 'wolfCubs', 'angryCostume', 'blackBalls'],    // the dark again: cubs, angry costumes and black balls
+  199: ['bigBoard', 'wolfPack', 'superWolfy', 'angryCostume'], // the finale: everything hard at once
+};
+const clashes = (f, g) => CLASHES.some(c => (c[0] === f && c[1] === g) || (c[0] === g && c[1] === f));
+function randomCombo(L) {   // 3 or 4 features chosen at random (never a clashing pair), the same ones every time for the same level: for the special levels beyond COMBOS_UP_TO
+  let seed = (L * 2654435761) >>> 0;
+  const rnd = () => { seed = seed + 0x6D2B79F5 | 0; let t = Math.imul(seed ^ seed >>> 15, 1 | seed); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
+  const want = 3 + (rnd() < .5 ? 1 : 0), pool = COMBO_POOL.slice(), pick = [];
+  while (pick.length < want && pool.length) { const f = pool.splice(rnd() * pool.length | 0, 1)[0]; if (!pick.some(g => clashes(f, g))) pick.push(f); }
+  return pick;
+}
+const featuresFor = L => !isSpecialLevel(L) ? [] : COMBOS[L] || (L > COMBOS_UP_TO ? randomCombo(L) : [SPECIALS[L] || 'unassigned']);   // the names of all the features of level L (empty on an ordinary level)
+function specialFor(L) { const f = featuresFor(L); return f.length ? f.join('+') : null; }   // a label for them, like 'angryCostume+regrow' (shown in the test menu), or null
+let special = null;        // a label for the special features of the current level ('birds', or 'angryCostume+regrow' on a combined level), or null on an ordinary level; set by newLevel(). DO NOT TEST IT in the game code: use sp('name')
+let specials = new Set();  // the names of ALL the features of the current level; set by newLevel()
+const sp = name => specials.has(name);   // does the current level have this feature?
 let levelTimer = 0;        // the timer between 'Level clear!' and the next level (cancelled when the test menu jumps to another level)
 let jumped = false;        // true once the test menu has been used in this game; such a game is not entered in the high scores
 let paused = false;   // true while the player has paused the game (P or Escape key, or the pause button). Not the same as 'pause' above, which is a short built-in pause for messages like Level clear!
@@ -621,8 +713,8 @@ const REGROW_TIMES = [8, 16, 24];      // seconds after eating: first sprout, mo
 const REGROW_LOOK = [0.25, 0.5];       // how grown a patch looks (0 = just eaten, 1 = fully grown) after the first and after the second time: bare, 1/4, 1/2, full. (A patch that is 2/3 grown used to look too much like a full one, and it matters which are full)
 let levelClock = 0;                    // seconds since this level began (it stops while paused, frozen after a hit, and so on)
 let eatenAt = [];                      // eatenAt[i][j] = levelClock when the patch was eaten, or null if it has not been eaten (or has grown back)
-const regrows = () => special === 'regrow' || special === 'rain';   // eaten grass grows back on these levels
-const regrowTimes = () => special === 'rain' ? RAIN_REGROW_TIMES : REGROW_TIMES;   // ... and level 31 (rain) much faster
+const regrows = () => sp('regrow') || sp('rain');   // eaten grass grows back on these levels
+const regrowTimes = () => sp('rain') ? RAIN_REGROW_TIMES : REGROW_TIMES;   // ... and level 31 (rain) much faster
 function growthOf(i, j) {              // how grown back an eaten patch looks: 0 = bare, up to REGROW_LOOK[1] (it turns into a fully grown patch, seen = false, at the third time)
   if (!regrows() || eatenAt[i][j] === null) return 0;
   const age = (levelClock - eatenAt[i][j]) / rampSpeed(), T = regrowTimes();
@@ -637,7 +729,7 @@ function mixHex(a, b, t) {             // a colour t of the way from #rrggbb a t
   return 'rgb(' + ch(0) + ',' + ch(1) + ',' + ch(2) + ')';
 }
 const ANGRY_SPEED = 1.5, ANGRY_SHAKE = 0.35, ANGRY_GROWL_EVERY = 1.7;   // special level 5 ('angryCostume'): the costume ball hops this much faster; how hard it shakes on the way down (0 = still, 1 = as hard as just before it pops); seconds between its growls
-function enemySpeed(e) { return e.cub ? speed * CUB_SPEED : e.kind === 'wolfy' && special === 'dracula' ? speed * DRACULA_WOLFY_SLOWDOWN : e.kind === 'costume' && special === 'angryCostume' ? speed / ANGRY_SPEED : speed; }   // multiplies the hop and rest times of this monster
+function enemySpeed(e) { return e.cub ? speed * CUB_SPEED : e.kind === 'wolfy' && sp('dracula') ? speed * DRACULA_WOLFY_SLOWDOWN : e.kind === 'costume' && sp('angryCostume') ? speed / ANGRY_SPEED : speed; }   // multiplies the hop and rest times of this monster
 const WOLF_PACK_SIZE = 3;   // special level 29 ('wolfPack'): how many costume balls and Wolfys can be on the board at once (on every other level it is 1). There are no red balls on that level: every ball that drops is a costume ball, until the pack is complete
 const BALL_FALL_CHANCE = 0.20;   // special level 3 ('blackBalls'): the chance, each time a ball is about to hop from a rear-most column, that it hops backward over the back edge instead
 const WOLFY_MAX_UP = 1;      // highest hop up that Wolfy can make (LamBert's limit is 1)
@@ -654,7 +746,7 @@ function cubsFrom(e) {   // the costume of e has just popped: e becomes the firs
   const dirs = cubSafeSteps(e).sort(() => Math.random() - .5);
   const cubs = [e, {...e}, {...e}];
   cubs.forEach((c, k) => {
-    c.cub = true; c.hatch = 0; c.hp = null; c.drop = null; c.fall = null; c.hopsLeft = undefined; c.growled = true;
+    c.cub = true; c.sup = false; c.hatch = 0; c.hp = null; c.drop = null; c.fall = null; c.hopsLeft = undefined; c.growled = true;
     c.firstDir = dirs.length ? dirs[k % dirs.length] : null;
     c.pop = k ? 0 : POP_TIME; c.popTime = POP_TIME;   // only the first cub carries the flying wool puffs
     c.wait = CUB_WAIT + k * CUB_STAGGER;
@@ -675,7 +767,7 @@ function cubStep(e) {   // a cub's next hop: his first hop goes his own way; aft
 }
 const SUPER_GROWLS = [[1, 0], [0.82, 0.1], [0.66, 0.3]];   // [playback rate, delay in seconds] of the three overlapping growls when Super Wolfy appears
 const SUPER_HOWL_RATE = 0.78;   // Super Wolfy's howl when he falls is played at this speed (lower pitch than a normal Wolfy's, because he is bigger)
-function wolfyUp() { return special === 'superWolfy' ? SUPER_WOLFY_MAX_UP : WOLFY_MAX_UP; }   // how high Wolfy can hop up on this level
+function wolfyUp() { return sp('superWolfy') ? SUPER_WOLFY_MAX_UP : WOLFY_MAX_UP; }   // how high Wolfy can hop up on this level
 let enemies = [], spawnT = 3;
 const DIRS = [[1, 0], [-1, 0], [0, 1], [0, -1]], FWD = [[1, 0], [0, 1]];   // FWD = toward the viewer
 
@@ -696,10 +788,10 @@ function spawn() {
   if (!opts.length) return;
   const d = opts[Math.random() * opts.length | 0];
   const wolves = enemies.filter(e => e.kind !== 'red').length;   // costume balls and Wolfys on the board
-  if (special === 'wolfPack' && wolves >= WOLF_PACK_SIZE) return;   // special level 29: the pack is complete, and there are no red balls to drop instead
-  const eligible = special !== 'redOnly' && (special === 'wolfPack' || wolves === 0);   // normally only one costume ball or Wolfy at a time; none at all on level 1 (special 'redOnly'): Wolfy first appears on level 2
+  if (sp('wolfPack') && wolves >= WOLF_PACK_SIZE) return;   // special level 29: the pack is complete, and there are no red balls to drop instead
+  const eligible = !sp('redOnly') && (sp('wolfPack') || wolves === 0);   // normally only one costume ball or Wolfy at a time; none at all on level 1 (special 'redOnly'): Wolfy first appears on level 2
   let kind = 'red';
-  if (special === 'wolfPack') kind = 'costume';   // special level 29: every ball is a Wolfy in his sheep costume
+  if (sp('wolfPack')) kind = 'costume';   // special level 29: every ball is a Wolfy in his sheep costume
   else if (eligible) {   // the chance of a costume grows with every red ball since the last one, so the wait is never long
     if (Math.random() < COSTUME_CHANCE + COSTUME_BOOST * redsSinceCostume) { kind = 'costume'; redsSinceCostume = 0; }
     else redsSinceCostume++;
@@ -781,7 +873,7 @@ function doomedHop(e) {
 
 function decide(e) {
   let d;
-  if (e.kind === 'wolfy' && special === 'dracula') {   // level 41: Wolfy runs away from LamBert (and never jumps to his doom: no stranded rule, no following LamBert off the edge)
+  if (e.kind === 'wolfy' && sp('dracula')) {   // level 41: Wolfy runs away from LamBert (and never jumps to his doom: no stranded rule, no following LamBert off the edge)
     d = fleeStep(e) || [0, 0];
   } else if (e.kind === 'wolfy') {
     if (ride && ride.phase === 0 && e.i === ride.d.i && e.j === ride.d.j) {   // blindly follows LamBert off the edge
@@ -793,14 +885,14 @@ function decide(e) {
       if (e.hopsLeft === undefined) e.hopsLeft = reach.size + STRANDED_EXTRA_HOPS;   // columns he is confined to, plus 7
       if (e.hopsLeft-- <= 0) { hopTo(e, doomedHop(e)); return; }   // time is up: he jumps to his doom
     } else e.hopsLeft = undefined;   // LamBert is reachable (again): he stops heading for the edge and gives chase
-    d = e.cub ? cubStep(e) : special === 'wolfPack' ? chasePack(e) : chase(e);
+    d = e.cub ? cubStep(e) : sp('wolfPack') ? chasePack(e) : chase(e);
     if (!d) d = [0, 0];   // no hop available at all (a single column): hop in place, looking frustrated
   } else {
     const opts = FWD.filter(m => legal(e.i, e.j, m[0], m[1], 99));
     d = opts.length ? opts[Math.random() * opts.length | 0] : FWD[Math.random() * 2 | 0];   // no way on: hop off the edge
     // (so an ordinary red ball never chooses a hop that makes it fall while it has a safe one)
-    if (special === 'blackBalls' && e.kind === 'red') d = FWD[Math.random() * 2 | 0];   // special level 3: a black ball picks right or left equally, even if that means falling to its doom
-    if (special === 'blackBalls' && e.kind === 'red' && (e.i === 0 || e.j === 0) && Math.random() < BALL_FALL_CHANCE) {
+    if (sp('blackBalls') && e.kind === 'red') d = FWD[Math.random() * 2 | 0];   // special level 3: a black ball picks right or left equally, even if that means falling to its doom
+    if (sp('blackBalls') && e.kind === 'red' && (e.i === 0 || e.j === 0) && Math.random() < BALL_FALL_CHANCE) {
       const back = [[-1, 0], [0, -1]].filter(m => e.i + m[0] < 0 || e.j + m[1] < 0);   // the way(s) off the back edge from this column (the same edge columns Wolfy can fall from)
       d = back[Math.random() * back.length | 0];   // it hops backward, off the structure, and falls behind the back wall
     }
@@ -813,7 +905,7 @@ function checkSwap() {
   if (!hop || hop.balloon || !hop.ok) return;
   for (const e of enemies) {
     const m = e.hp;
-    if (m && m.ok && m.fi === hop.ti && m.fj === hop.tj && m.ti === hop.fi && m.tj === hop.fj && m.t + hop.t >= 1) { if (special === 'dracula' && e.kind === 'wolfy') startBite(e, 'swap'); else die(); return; }
+    if (m && m.ok && m.fi === hop.ti && m.fj === hop.tj && m.ti === hop.fi && m.tj === hop.fj && m.t + hop.t >= 1) { if (sp('dracula') && e.kind === 'wolfy') startBite(e, 'swap'); else die(); return; }
   }
 }
 
@@ -866,13 +958,14 @@ highScores = loadScores();
 // ---- TEMPORARY test menu: a pull-down at the top of the page that jumps straight to any level (delete before publishing: the HTML <select id="levelMenu">,
 // its CSS rule, and this code: levelMenu, buildLevelMenu, syncLevelMenu, jumpToLevel, plus the three 'levelMenu' checks in the keyboard and touch handlers). ----
 const levelMenu = document.getElementById('levelMenu');
-function buildLevelMenu() {   // levels 1 to 100, and the current level
+function buildLevelMenu() {   // levels 1 to 100, the special levels from 101 to 200 (the combinations), and the current level
   const list = new Set([...Array(100).keys()].map(k => k + 1));
+  for (let L = 101; L <= 200; L++) if (isSpecialLevel(L)) list.add(L);
   list.add(level);
   levelMenu.innerHTML = '';
   for (const L of [...list].sort((a, b) => a - b)) {
     const o = document.createElement('option'); o.value = L;
-    o.textContent = 'Level ' + L + (isSpecialLevel(L) ? '  \u2605 ' + (SPECIALS[L] || 'unassigned') : '');   // a star marks a special level
+    o.textContent = 'Level ' + L + (isSpecialLevel(L) ? '  \u2605 ' + specialFor(L) : '');   // a star marks a special level
     levelMenu.appendChild(o);
   }
 }
@@ -905,7 +998,7 @@ function arrived(e) {
   e.wait = (e.kind === 'wolfy' ? WOLFY_REST : BALL_REST) * enemySpeed(e);
   sound(e.kind === 'wolfy' ? 'wolfstep' : 'bounce');   // balls bounce very quietly: there are many of them
   if (e.kind === 'costume' && !FWD.some(m => legal(e.i, e.j, m[0], m[1], 99))) e.hatch = 1.5;   // at the bottom it sits and shakes for 1.5 seconds, then the costume pops off
-  if (e.i === pi && e.j === pj && !hop && !fall && !ride) { if (special === 'dracula' && e.kind === 'wolfy') startBite(e, 'arrive'); else die(); }   // (on level 41 Wolfy walking into LamBert is the one who dies)
+  if (e.i === pi && e.j === pj && !hop && !fall && !ride) { if (sp('dracula') && e.kind === 'wolfy') startBite(e, 'arrive'); else die(); }   // (on level 41 Wolfy walking into LamBert is the one who dies)
 }
 
 function updateEnemies(dt) {
@@ -917,7 +1010,7 @@ function updateEnemies(dt) {
     if (cur !== enemies) break;   // LamBert was just hit
     if (e.corpse && !e.fall) { updateCorpse(e, dt); continue; }   // level 41: a dead Wolfy sliding off the field
     if (e.pop > 0) e.pop -= dt;
-    if (special === 'angryCostume' && e.kind === 'costume' && !e.drop && !(e.hatch > 0) && (e.growlT = (e.growlT === undefined ? .2 : e.growlT) - dt) <= 0) { sound('growl'); e.growlT = ANGRY_GROWL_EVERY; }   // growls again and again on the way down
+    if (sp('angryCostume') && e.kind === 'costume' && !e.drop && !(e.hatch > 0) && (e.growlT = (e.growlT === undefined ? .2 : e.growlT) - dt) <= 0) { sound('growl'); e.growlT = ANGRY_GROWL_EVERY; }   // growls again and again on the way down
     if (e.drop) {
       e.drop.v += 3000 * dt; e.drop.y -= e.drop.v * dt;
       if (e.drop.y <= 0) { e.drop = null; arrived(e); }
@@ -934,10 +1027,10 @@ function updateEnemies(dt) {
       e.hatch -= dt;
       if (!e.growled && e.hatch <= GROWL_LEAD) { e.growled = true; sound('growl'); }   // the growl ends just as the costume pops
       if (e.hatch <= 0) {
-        e.kind = 'wolfy'; e.sup = special === 'superWolfy'; e.popTime = e.sup ? TRANSFORM_TIME : POP_TIME; e.pop = e.popTime;
+        e.kind = 'wolfy'; e.sup = sp('superWolfy'); e.popTime = e.sup ? TRANSFORM_TIME : POP_TIME; e.pop = e.popTime;
         e.wait = Math.max(WOLFY_REST * speed, e.sup ? TRANSFORM_TIME : 0);   // (Super Wolfy stands still while he goes berserk and grows)
         if (e.sup) sound('superGrowl');
-        if (special === 'wolfCubs') cubsFrom(e);   // special level 37: three cubs instead of one Wolfy
+        if (sp('wolfCubs')) cubsFrom(e);   // special level 37: three cubs instead of one Wolfy
       }   // the costume pops (the growl has just ended; there is no howl)
     } else if ((e.wait -= dt) <= 0) decide(e);
   }
@@ -1056,7 +1149,7 @@ function drawWolfy(x, y, e, eyesOnly) {   // eyesOnly: draw just the glowing eye
 function drawCostume(x, y, e) {   // (x, y) is the point where it touches the cube
   const r = A * .3;
   let ox = 0, rot = 0;
-  const angry = special === 'angryCostume';   // special level 5: it shakes the whole way down, and harder at the bottom
+  const angry = sp('angryCostume');   // special level 5: it shakes the whole way down, and harder at the bottom
   if (e.hatch > 0 || angry) { const k = Math.max(angry ? ANGRY_SHAKE : 0, e.hatch > 0 ? 1 - e.hatch / 1.5 : 0), t = performance.now(); ox = Math.sin(t / 18) * (1 + 3 * k); rot = Math.sin(t / 23) * .12 * k; }
   g.save(); g.translate(x + ox, y - r * .95); g.rotate(rot);
   // ears stuck on crookedly, behind the wool: different sizes, colors and angles (side 1 = droops, -1 = sticks up)
@@ -1094,7 +1187,7 @@ function drawRedBall(x, y, e) {   // (x, y) is the point where it touches the cu
   else if (e.wait > 0) squash = .3 * Math.min(1, e.wait / (BALL_REST * speed));   // flattened just after landing, then springs back
   g.save(); g.translate(x, y); g.scale(1 - stretch * .45 + squash * .5, 1 + stretch - squash);
   const grad = g.createRadialGradient(-R * .35, -R * 1.35, R * .1, 0, -R, R * 1.05);   // light from the upper left
-  if (special === 'blackBalls') { grad.addColorStop(0, '#9aa0ad'); grad.addColorStop(.4, '#2c2e35'); grad.addColorStop(1, '#0a0a0d'); }   // special level 3: glossy black
+  if (sp('blackBalls')) { grad.addColorStop(0, '#9aa0ad'); grad.addColorStop(.4, '#2c2e35'); grad.addColorStop(1, '#0a0a0d'); }   // special level 3: glossy black
   else { grad.addColorStop(0, '#ff9a9a'); grad.addColorStop(.45, '#e63946'); grad.addColorStop(1, '#9d1c2b'); }
   g.beginPath(); g.arc(0, -R, R, 0, 7); g.fillStyle = grad; g.fill();
   g.beginPath(); g.ellipse(-R * .35, -R * 1.4, R * .22, R * .13, -.6, 0, 7); g.fillStyle = 'rgba(255,255,255,.75)'; g.fill();   // shiny spot
@@ -1126,7 +1219,7 @@ function pickFar(list) {
 const LEFT_BALLOONS = [['#ffd84a', '#d99a00'], ['#ff9a3c', '#c96a00']], RIGHT_BALLOONS = [['#ff8fc0', '#d6407f'], ['#b79cff', '#7a56d6']];   // [colour, darker colour]: yellow and orange on the left, pink and lavender on the right
 function makeBalloons() {   // one balloon on each side (two on each side on the big board of level 13), each at a random column chosen by pickFar, never two on the same column
   balloons = [];
-  const left = [], right = [], perSide = special === 'bigBoard' ? 2 : 1;
+  const left = [], right = [], perSide = sp('bigBoard') ? 2 : 1;
   for (let k = 1; k < N; k++) { if (h[0][k] > 0) left.push(k); if (h[k][0] > 0) right.push(k); }
   for (let n = 0; n < perSide && left.length; n++) {   // yellow (then orange); reached by hopping up-left
     const k = pickFar(left); left.splice(left.indexOf(k), 1);
@@ -1471,8 +1564,8 @@ function drawStormSky() {   // replaces the sky on level 31
   g.fillStyle = gr; g.fillRect(0, 0, W, H);
   if (clr > 0) { g.globalAlpha = clr; g.fillStyle = SKY; g.fillRect(0, 0, W, H); g.globalAlpha = 1; }   // blue sky comes back
   for (let k = 0; k < 11; k++) {   // storm clouds drifting across the sky in two layers: 6 big pale ones behind (slow) and 5 darker ones in front (faster). They must be LIGHTER than the sky behind them or they cannot be seen (the owner could not see the first, darker ones)
-    const back = k < 6, sp = back ? 9 + 6 * hh(k, 1, 0, 60) : 22 + 12 * hh(k, 1, 0, 60), span = W + 340;
-    const x = ((hh(k, 2, 0, 61) * span + s.clock * sp) % span) - 170, y = (back ? 25 + k * 34 : 60 + (k - 6) * 44) + hh(k, 3, 0, 62) * 20, sc = (back ? 2.2 : 1.7) + hh(k, 4, 0, 63) * .9;
+    const back = k < 6, cloudSpeed = back ? 9 + 6 * hh(k, 1, 0, 60) : 22 + 12 * hh(k, 1, 0, 60), span = W + 340;
+    const x = ((hh(k, 2, 0, 61) * span + s.clock * cloudSpeed) % span) - 170, y = (back ? 25 + k * 34 : 60 + (k - 6) * 44) + hh(k, 3, 0, 62) * 20, sc = (back ? 2.2 : 1.7) + hh(k, 4, 0, 63) * .9;
     cloud(x, y, sc, stormCloudColor(back ? '#5d6b8c' : '#465475', fl, clr));   // (as the storm breaks the clouds turn white; they must stay opaque, or their overlapping circles show through)
   }
   if (s.flash) drawBolt(s.flash, fl * (1 - clr));
@@ -1643,8 +1736,8 @@ function endBite() {   // the bite is over: Wolfy's body starts to slide off the
 function updateCorpse(e, dt) {   // the dead body slides across the grass in a straight line, drops down any steps, and falls off the edge of the playing field (or fades out against a higher column)
   const c = e.corpse; c.t += dt; c.dy *= Math.exp(-10 * dt);
   if (c.blocked && c.fade > 0) { c.fade += dt / .4; if (c.fade >= 1) e.dead = true; return; }
-  const sp = CORPSE_SLIDE[0] + CORPSE_SLIDE[1] * c.t;
-  c.i += c.di * sp * dt; c.j += c.dj * sp * dt;
+  const slideSpeed = CORPSE_SLIDE[0] + CORPSE_SLIDE[1] * c.t;
+  c.i += c.di * slideSpeed * dt; c.j += c.dj * slideSpeed * dt;
   const a = Math.floor(c.i), b = Math.floor(c.j);
   if (a < 0 || b < 0 || a >= N || b >= N || h[a][b] <= 0) {   // off the field: it falls
     const p = P(c.i, c.j, c.z); e.fall = {x: p[0], y: p[1] + c.dy, v: 0, back: c.i < 0 || c.j < 0}; return;
@@ -1667,10 +1760,131 @@ function drawBiteEffect() {   // a comic burst where the fangs sink in: a small 
   g.restore();
 }
 
+// ---- Special level 43 ('lamBelle'): a very pretty ewe with a bow in her hair hops randomly around the board ----
+// Her name is LamBelle, but the player is never told. She appears (with a twinkle) BELLE_FIRST seconds after the level starts and hops around at random, but only onto columns that LamBert can still reach, so that she can always be caught.
+// If LamBert catches her (he lands on her column, she lands on his, or they hop towards each other's columns) a LOVE HEART appears, he gets BELLE_POINTS, and she vanishes in a shower of little hearts; there is one LamBelle per level
+// and she is not seen again once caught. She is harmless and ignores the monsters (and they ignore her). The level otherwise plays like an ordinary one. NOT BUILT YET (the owner said to save it for later): a rival RAM who appears
+// and tries to mate with LamBelle before LamBert gets to her.
+const BELLE_FIRST = 5;                   // seconds after the level starts until she appears
+const BELLE_HOP = 0.25, BELLE_REST = 0.3;   // her hop and her pause after landing, in seconds (a cycle of 0.55 s: LamBert's is 0.4 s and Wolfy's 0.5 s)
+const BELLE_POINTS = 1500;   // (the owner chose 1500, to be different from the 1000 for a Wolfy killed by Dracula LamBert on level 41)
+const LOVE_TIME = 2.0;                   // seconds the love scene lasts; the game freezes meanwhile, as in the bite on level 41
+let belle = null, belleT = BELLE_FIRST, belleCaught = false, love = null;   // LamBelle ({i, j, hp (her hop), wait, face, age, lastDir}) or null; the countdown to her appearance; whether LamBert has caught her this level; the love scene in progress
+const easeOutBack = x => { x = Math.max(0, Math.min(1, x)); const c = 1.70158; return 1 + (c + 1) * Math.pow(x - 1, 3) + c * Math.pow(x - 1, 2); };
+function spawnBelle() {   // she appears on a random column that LamBert can reach, preferably at least 3 hops away from him
+  const dist = lambDist(pi, pj), cols = [];
+  for (let i = 0; i < N; i++) for (let j = 0; j < N; j++) if (h[i][j] > 0 && dist.has(i * N + j) && (i !== pi || j !== pj)) cols.push([i, j, dist.get(i * N + j)]);
+  if (!cols.length) { belleT = 1; return; }
+  const far = cols.filter(c => c[2] >= 3), pick = far.length ? far : cols, c = pick[Math.random() * pick.length | 0];
+  belle = {i: c[0], j: c[1], hp: null, wait: BELLE_REST * speed, face: {away: Math.random() < .5, right: Math.random() < .5}, age: 0, lastDir: [1, 0], justArrived: false};
+  sound('twinkle');
+}
+function belleSteps() {   // her possible hops: legal ones (up at most 1 level like LamBert, down any), preferring columns that LamBert can still get to
+  const steps = DIRS.filter(d => legal(belle.i, belle.j, d[0], d[1], 1)), dist = lambDist(pi, pj);
+  const reach = steps.filter(d => dist.has((belle.i + d[0]) * N + belle.j + d[1]));
+  return reach.length ? reach : steps;
+}
+function updateBelle(dt) {
+  if (!belle) { if (!belleCaught) { belleT -= dt; if (belleT <= 0) spawnBelle(); } return; }
+  const b = belle; b.age += dt;
+  if (b.hp) {
+    b.hp.t += dt / (BELLE_HOP * speed);
+    if (b.hp.t >= 1) { b.i = b.hp.ti; b.j = b.hp.tj; b.hp = null; b.wait = BELLE_REST * speed; b.justArrived = true; }
+  } else {
+    b.wait -= dt;
+    if (b.wait <= 0) {
+      const steps = belleSteps();
+      if (steps.length) {
+        const d = steps[Math.random() * steps.length | 0];
+        b.face = {away: d[0] < 0 || d[1] < 0, right: d[1] < 0 || d[0] > 0}; b.lastDir = d;
+        b.hp = {fi: b.i, fj: b.j, ti: b.i + d[0], tj: b.j + d[1], ok: true, t: 0};
+      } else b.wait = .5;
+    }
+  }
+  if (hop && b.hp && b.hp.ti === hop.fi && b.hp.tj === hop.fj && hop.ti === b.hp.fi && hop.tj === b.hp.fj && b.hp.t + hop.t >= 1) { startLove('swap'); return; }   // they hop towards each other's columns
+  if (!hop && !fall && !ride && !b.hp && b.i === pi && b.j === pj) startLove(b.justArrived ? 'arrive' : 'land');   // one has landed on the other's column
+  b.justArrived = false;
+}
+function startLove(how) {
+  if (love || !belle) return;
+  let sep;   // the direction from LamBert to LamBelle, a unit step in i, j
+  if (how === 'swap') sep = [hop.ti - hop.fi, hop.tj - hop.fj];
+  else if (how === 'arrive') sep = [-belle.lastDir[0], -belle.lastDir[1]];
+  else sep = lastDir;
+  love = {how, t: 0, sep, scored: false};
+  const toRight = sep[0] - sep[1] > 0;   // is she to his right on the screen? They face each other, both towards the camera
+  facing = {away: false, right: toRight}; belle.face = {away: false, right: !toRight};
+}
+function lovePositions() {   // where LamBert and LamBelle are drawn during the love scene: [[x, y], [x, y]]
+  const sep = love.sep, sv = [(sep[0] - sep[1]) * .866 * A, (sep[0] + sep[1]) * .5 * A];
+  let lp, wp, side = .85, mine = .10;   // she stands beside him, a little way along the direction in which he came
+  if (love.how === 'swap') { lp = hopPos(hop, Math.min(1, hop.t)); wp = hopPos(belle.hp, Math.min(1, belle.hp.t)); side = 0; mine = 0; }
+  else { lp = P(pi + .5, pj + .5, h[pi][pj]); wp = lp.slice(); }
+  return [[lp[0] - sv[0] * mine, lp[1] - sv[1] * mine], [wp[0] + sv[0] * side, wp[1] + sv[1] * side]];
+}
+function updateLove(dt) {
+  love.t += dt; const u = love.t / LOVE_TIME;
+  if (!love.scored && u >= .12) {   // the heart appears: score, chime
+    love.scored = true; sound('love'); addScore(BELLE_POINTS);
+    const q = lovePositions(); coinTexts.push({x: (q[0][0] + q[1][0]) / 2, y: Math.min(q[0][1], q[1][1]) - A * 2.6, t: 0, v: BELLE_POINTS});
+  }
+  if (u >= 1) endLove();
+}
+function endLove() {   // the scene is over: LamBelle is gone for this level and the game goes on
+  love = null; belle = null; belleCaught = true;
+  if (queued && !hop && rest <= 0) { const q = queued; queued = null; move(q[0], q[1]); }   // a key press made during the scene
+}
+function belleDepth() { return (belle.hp ? hopDepth(belle.hp) : depth(belle.i + .5, belle.j + .5, h[belle.i][belle.j])) + .01; }
+function drawBelle() {   // LamBelle: a twinkle and a pop when she appears, and a fade as she vanishes at the end of the love scene
+  const b = belle, p = love ? lovePositions()[1] : b.hp ? hopPos(b.hp, Math.min(1, b.hp.t)) : P(b.i + .5, b.j + .5, h[b.i][b.j]);
+  const sc = easeOutBack(b.age / .4), u = love ? love.t / LOVE_TIME : 0;
+  g.save(); g.globalAlpha = 1 - smooth((u - .72) / .14);
+  g.translate(p[0], p[1]); g.scale(sc, sc); g.translate(-p[0], -p[1]);
+  drawPlayer(p[0], p[1], false, b);
+  g.restore();
+  if (b.age < .9) {   // twinkles around her as she appears
+    g.save();
+    for (let k = 0; k < 5; k++) {
+      const a = k * 1.3 + b.age * 3, rr = A * (.35 + .5 * b.age), x = p[0] + Math.cos(a) * rr, y = p[1] - A * .7 + Math.sin(a) * rr * .8, s = A * .12 * (1 - b.age / .9) * (.6 + .4 * Math.sin(b.age * 25 + k));
+      g.fillStyle = 'rgba(255,248,200,' + (1 - b.age / .9) + ')'; g.beginPath();
+      for (let m = 0; m < 8; m++) { const rad = m % 2 ? s * .3 : s, an = m * Math.PI / 4; g.lineTo(x + Math.cos(an) * rad, y + Math.sin(an) * rad); }
+      g.closePath(); g.fill();
+    }
+    g.restore();
+  }
+}
+function drawHeart(x, y, s, fill, alpha) {   // a heart centred on (x, y), s = about half its width
+  g.save(); g.translate(x, y); g.scale(s, s); g.globalAlpha = alpha;
+  g.beginPath(); g.moveTo(0, .95); g.bezierCurveTo(-1.55, -.15, -.9, -1.15, 0, -.4); g.bezierCurveTo(.9, -1.15, 1.55, -.15, 0, .95); g.closePath();
+  g.fillStyle = fill; g.fill(); g.lineWidth = 2 / s; g.lineJoin = 'round'; g.strokeStyle = '#c2336a'; g.stroke();
+  g.fillStyle = 'rgba(255,255,255,.55)'; g.beginPath(); g.ellipse(-.5, -.35, .22, .12, -.6, 0, 7); g.fill();   // a little shine
+  g.restore();
+}
+function drawLoveEffect() {   // the big heart that pops up above the two of them, pulses, and floats away, with little hearts rising
+  if (!love) return;
+  const u = love.t / LOVE_TIME, q = lovePositions(), mx = (q[0][0] + q[1][0]) / 2, top = Math.min(q[0][1], q[1][1]) - A * 1.5;
+  if (u > .12) {
+    const grow = u < .3 ? easeOutBack((u - .12) / .18) : 1, pulse = u > .3 && u < .8 ? 1 + .07 * Math.sin((u - .3) * 32) : 1, away = smooth((u - .78) / .22);
+    drawHeart(mx, top - away * A * .7, A * .5 * grow * pulse, '#ff5c8a', 1 - away);
+  }
+  const cols = ['#ff7aa2', '#ff9ebb', '#ff4d7d', '#ffb3c9'];
+  for (let k = 0; k < 11; k++) {   // little hearts floating up
+    const age = (u - (.14 + k * .06)) / .4;
+    if (age < 0 || age > 1) continue;
+    drawHeart(mx + Math.sin(k * 2.3) * A * .6 + Math.sin(age * 8 + k) * A * .08, top + A * .5 - age * A * 1.5, A * (.1 + .05 * (k % 3)), cols[k % 4], 1 - age * age);
+  }
+}
+function drawBow(cx, cy, s) {   // LamBelle's pink bow: two loops and a knot; s is about the size of her head
+  g.save(); g.translate(cx, cy); g.lineJoin = 'round';
+  for (const k of [-1, 1]) { g.save(); g.rotate(-k * .45); g.beginPath(); g.ellipse(k * s * .36, 0, s * .36, s * .22, 0, 0, 7); g.fillStyle = '#ff6fa0'; g.fill(); g.lineWidth = 1.4; g.strokeStyle = '#c2336a'; g.stroke(); g.restore(); }
+  blob(0, 0, s * .17, '#e0457a', '#c2336a');
+  g.restore();
+}
+
 function newLevel() {
-  speed = Math.max(MIN_SPEED, LEVEL1_TIME * Math.pow(SPEED_STEP, level - 1)); special = specialFor(level); setBoardSize(special === 'bigBoard' ? BIG_N : NORMAL_N); syncLevelMenu();
+  speed = Math.max(MIN_SPEED, LEVEL1_TIME * Math.pow(SPEED_STEP, level - 1)); special = specialFor(level); specials = new Set(featuresFor(level)); setBoardSize(sp('bigBoard') ? BIG_N : NORMAL_N); syncLevelMenu();
   do { gen(); } while (!solvable()); eatenAt = h.map(r => r.map(() => null)); levelClock = 0; coinTexts = [];
-  coins = null; if (special === 'coins') makeCoins(); levelSeed = Math.random() * 1000; storm = special === 'rain' ? newStorm() : null; birdy = null; birdyT = BIRDY_FIRST; makeBalloons(); makeCracks(); pops = []; enemies = []; spawnT = FIRST_SPAWN * speed; place(); pause = false; }
+  coins = null; if (sp('coins')) makeCoins(); levelSeed = Math.random() * 1000; storm = sp('rain') ? newStorm() : null; birdy = null; birdyT = BIRDY_FIRST; belle = null; belleT = BELLE_FIRST; belleCaught = false; love = null; bite = null; makeBalloons(); makeCracks(); pops = []; enemies = []; spawnT = FIRST_SPAWN * speed; place(); pause = false; }
 
 const LAMBERT_HOP = 0.2, LAMBERT_REST = 0.2;   // hop time and pause after landing, in seconds
 let rest = 0, queued = null, ride = null, balloons = [];
@@ -1683,7 +1897,7 @@ const RIDE_SPEED = 4.7, RIDE_TOP = 1.5;   // ride speed in cube-heights per seco
 let pops = [];   // balloons that have burst
 function move(di, dj) {
   if (fall || pause || paused || over || dying > 0 || ride) return;
-  if (hop || rest > 0 || bite) { queued = [di, dj]; return; }   // remember one swipe or key press (also during the bite on level 41)
+  if (hop || rest > 0 || bite || love) { queued = [di, dj]; return; }   // remember one swipe or key press (also during the bite on level 41)
   const ni = pi + di, nj = pj + dj;
   const ok = ni >= 0 && nj >= 0 && ni < N && nj < N && h[ni][nj] > 0;
   if (ok && h[ni][nj] - h[pi][pj] >= 2) {   // too high to hop up: he makes a little hop in place, so the player sees he tried
@@ -1706,7 +1920,7 @@ function landed() {
   flameKick = Math.max(flameKick, .6);
   const here = enemies.filter(e => !e.hp && !e.fall && !e.drop && !e.corpse && e.i === pi && e.j === pj);   // monsters standing on the square he has landed on
   if (here.length) {
-    if (special === 'dracula' && here.every(e => e.kind === 'wolfy')) startBite(here[0], 'land');   // level 41: he lands on Wolfy and bites him (and goes on to eat the grass)
+    if (sp('dracula') && here.every(e => e.kind === 'wolfy')) startBite(here[0], 'land');   // level 41: he lands on Wolfy and bites him (and goes on to eat the grass)
     else { die(); return; }
   }
   if (!seen[pi][pj]) { seen[pi][pj] = true; eatenAt[pi][pj] = levelClock; addScore(GRASS_POINTS); }
@@ -1717,7 +1931,7 @@ function landed() {
   if (seen[pi][pj] && growthOf(pi, pj) > 0) { eatenAt[pi][pj] = levelClock; addScore(GRASS_POINTS); }   // special level 7: he eats grass that has only partly grown back too, and it goes back to bare
   if (seen.every((r, i) => r.every((s, j) => s || h[i][j] === 0))) {
     addScore(LEVEL_POINTS); pause = true; msg = 'Level clear!'; sound('clear');
-    levelTimer = setTimeout(() => { level++; msg = ''; newLevel(); }, special === 'rain' ? RAIN_CLEAR_PAUSE : LEVEL_CLEAR_PAUSE);
+    levelTimer = setTimeout(() => { level++; msg = ''; newLevel(); }, sp('rain') ? RAIN_CLEAR_PAUSE : LEVEL_CLEAR_PAUSE);
   }
 }
 
@@ -1733,15 +1947,17 @@ function update(dt) {
     return;
   }
   if (bite) { updateBite(dt); return; }   // level 41: the game freezes for the bite
+  if (love) { updateLove(dt); return; }   // level 43: and for the love scene
   levelClock += dt;
   flameKick = Math.max(0, flameKick - dt * 3);
-  if (!candleLit) candleOutT += dt; else if (special === 'night' && fall && fall.y >= fall.half) { candleLit = false; candleOutT = 0; }   // the candle goes out halfway down
+  if (!candleLit) candleOutT += dt; else if (sp('night') && fall && fall.y >= fall.half) { candleLit = false; candleOutT = 0; }   // the candle goes out halfway down
   for (const c of coinTexts) c.t += dt / .9;
   coinTexts = coinTexts.filter(c => c.t < 1);
   if (regrows() && !pause) regrowGrass();
-  if (special === 'birds' && !pause && !over) updateBirdy(dt);
+  if (sp('birds') && !pause && !over) updateBirdy(dt);
   updateEnemies(dt);
   checkSwap();
+  if (sp('lamBelle') && !pause && !over) updateBelle(dt);   // level 43: LamBelle hops about (also while LamBert rides a balloon)
   if (ride) { updateRide(dt); return; }
   if (rest > 0) { rest -= dt; if (rest <= 0 && queued) { const q = queued; queued = null; move(q[0], q[1]); } }
   if (hop) {
@@ -1822,7 +2038,7 @@ function drawNightWorld() {   // draws the world on an offscreen canvas, darkens
   for (const e of enemies) if (e.kind === 'wolfy' && !e.fall) { const q = enemyPos(e); drawWolfy(q[0], q[1], e, true); }   // Wolfy's eyes glow in the dark
 }
 function drawSky() {
-  if (special === 'night') { drawNightSky(); return; }
+  if (sp('night')) { drawNightSky(); return; }
   if (storm) { drawStormSky(); return; }
   g.fillStyle = SKY; g.fillRect(0, 0, W, H);
   cloud(W * .2, 170, 1); cloud(W * .82, 250, 1.15);   // two still clouds (the cube structure may partly cover them)
@@ -1972,17 +2188,23 @@ function drawCapeFront(r, fl) {   // seen from behind the cape covers his back, 
   g.beginPath(); g.moveTo(-r * .85, top - r * .38); g.lineTo(r * .85, top - r * .38); g.lineWidth = 3.5; g.strokeStyle = '#c21d3a'; g.stroke();   // its crimson rim
   g.restore();
 }
-function drawPlayer(x, y, still) {   // (x, y) is the point where his feet touch; still = standing and facing us (for the lives icons)
-  const r = A * .36, dx = still || facing.right ? 1 : -1, away = !still && facing.away;
+function drawPlayer(x, y, still, belle) {   // (x, y) is the point where his feet touch; still = standing and facing us (for the lives icons); belle = LamBelle (level 43): the same lamb with a bow, eyelashes and blushing cheeks, whose pose (belle.face, belle.hp, belle.wait) comes from her instead of from LamBert's globals
+  const fc = belle ? belle.face : facing;
+  const r = A * .36, dx = still || fc.right ? 1 : -1, away = !still && fc.away;
   const WOOL = '#ffffff', OUT = '#c9c2d0', DARK = '#3f343c', PINK = '#e9a3b5';
   let stretch = 0, ears = 0;   // stretch: + tall in the air, - squashed after landing; ears: + hanging down, - flying up
   if (still) ears = 0;
+  else if (belle) {   // LamBelle: her own hop and her own pause after landing
+    if (belle.hp) { const t = Math.min(1, belle.hp.t); stretch = .16 * Math.sin(Math.PI * t); ears = Math.cos(Math.PI * t); }
+    else if (belle.wait > 0 && belle.wait < BELLE_REST * speed) { stretch = -.14 * belle.wait / (BELLE_REST * speed); ears = .5 * belle.wait / (BELLE_REST * speed); }
+  }
   else if (ride) { ears = ride.phase === 1 ? -1 : 0; if (ride.phase === 0) stretch = .08; }   // ears fly up as he drops; hanging stretches him a little
   else if (hop) { const t = Math.min(1, hop.t); stretch = .16 * Math.sin(Math.PI * t); ears = Math.cos(Math.PI * t); }
   else if (fall) ears = -1;
   else if (bump) { stretch = .16 * Math.sin(Math.PI * bump.t); ears = Math.cos(Math.PI * bump.t); }   // the little hop in place
   else if (rest > 0) { stretch = -.14 * rest / (LAMBERT_REST * speed); ears = .5 * rest / (LAMBERT_REST * speed); }
-  const drac = special === 'dracula' && !still;   // level 41: LamBert is a vampire dressed as Dracula: a cape with a high collar, his normal dark face, red eyes and fangs
+  if (love && !still) { stretch = .12 * Math.abs(Math.sin(love.t * 7)); ears = Math.cos(love.t * 7); }   // level 43: in the love scene both of them hop for joy
+  const drac = sp('dracula') && !still;   // level 41: LamBert is a vampire dressed as Dracula: a cape with a high collar, his normal dark face, red eyes and fangs
   const lunge = drac && bite ? biteLunge() : 0, mouth = drac && bite ? biteMouth() : 0;   // the bite (see startBite): how far he has lunged onto Wolfy's neck, and how wide his mouth is open
   if (lunge) { stretch = .14 * lunge; ears = -.8 * lunge; }
   const flutter = r * .07 * Math.sin(performance.now() / 150) + (hop ? stretch * r * 1.6 : 0);   // the hem of the cape flutters, and lifts while he hops
@@ -1992,7 +2214,7 @@ function drawPlayer(x, y, still) {   // (x, y) is the point where his feet touch
   for (const s of [-1, 1]) { g.beginPath(); g.ellipse(s * r * .34 + dx * r * .08, -r * .3, r * .15, r * .3, 0, 0, 7); g.fill(); }
   const by = -r * .98;   // centre of the woolly body
   const BLOBS = [[-.62, .1, .5], [.62, .1, .5], [0, .35, .62], [-.45, -.4, .5], [.45, -.4, .5], [0, 0, .85]];   // the puffs of wool that make his body
-  const night = special === 'night' && !still;   // on the night level he wears pyjamas and a night cap and carries a candle
+  const night = sp('night') && !still;   // on the night level he wears pyjamas and a night cap and carries a candle
   const drawBody = () => {
     for (const [px, py, pr] of BLOBS) blob(px * r * .92, by + py * r * .92, pr * r * .92, WOOL, OUT);
     if (night) drawPajamas();   // (on the night level the pyjamas go over the wool, but under the tail)
@@ -2009,16 +2231,19 @@ function drawPlayer(x, y, still) {   // (x, y) is the point where his feet touch
   }
   blob(hx, hy, hr, away ? WOOL : DARK, away ? OUT : null);   // from behind you see wool, from the front a dark face (Dracula keeps both: the owner found a pale Dracula face odd)
   for (const [tx, ty, tr] of [[0, -.85, .4], [-.42, -.72, .3], [.42, -.72, .3]]) blob(hx + tx * hr, hy + ty * hr, tr * hr, WOOL, OUT);   // woolly top-knot
+  if (belle) drawBow(hx + dx * hr * .5, hy - hr * 1.02, hr);   // LamBelle's pink bow, on her top-knot
   if (!away) {   // face
     const ex = hx + dx * hr * .12;
     for (const s of [-1, 1]) {
-      blob(ex + s * hr * .38, hy - hr * .08, hr * .22, '#ffffff');                        // eye
+      blob(ex + s * hr * .38, hy - hr * .08, hr * (belle ? .25 : .22), '#ffffff');                        // eye
+      if (belle) { for (const a of [.35, .8, 1.25]) { const ca = Math.cos(a) * s, sa = Math.sin(a), ecx = ex + s * hr * .38, ecy = hy - hr * .08; g.beginPath(); g.moveTo(ecx + ca * hr * .25, ecy - sa * hr * .25); g.lineTo(ecx + ca * hr * .46, ecy - sa * hr * .46); g.lineWidth = Math.max(1.1, hr * .075); g.lineCap = 'round'; g.strokeStyle = '#ff8fb3'; g.stroke(); g.lineCap = 'butt'; } }   // LamBelle: long pink eyelashes (dark ones would not show on her dark face)
       if (drac) blob(ex + s * hr * .38 + dx * hr * .05, hy - hr * .06, hr * .16, '#d6203f');   // Dracula: red irises
       blob(ex + s * hr * .38 + dx * hr * .05, hy - hr * .06, hr * (drac ? .08 : .11), '#1b1620');        // pupil
       if (drac) { g.beginPath(); g.moveTo(ex + s * hr * .38 + s * hr * .26, hy - hr * .42); g.lineTo(ex + s * hr * .38 - s * hr * .2, hy - hr * .24); g.lineWidth = Math.max(1.2, hr * .1); g.strokeStyle = '#17141f'; g.stroke(); }   // a stern brow, sloping down towards the nose
     }
     g.beginPath(); g.ellipse(hx + dx * hr * .22, hy + hr * .38, hr * .34, hr * .22, 0, 0, 7); g.fillStyle = '#6d5b69'; g.fill();   // muzzle
     blob(hx + dx * hr * .22, hy + hr * .3, hr * .1, PINK);                                   // nose
+    if (belle) for (const s of [-1, 1]) { g.beginPath(); g.ellipse(ex + s * hr * .66, hy + hr * .2, hr * .17, hr * .1, 0, 0, 7); g.fillStyle = 'rgba(255,110,150,' + (love ? .8 : .55) + ')'; g.fill(); }   // LamBelle blushes (more so in the love scene)
     if (drac) {   // Dracula's mouth and fangs (the mouth is open during the bite, and the fangs grow)
       const mx = hx + dx * hr * .22, my = hy + hr * .38;
       if (mouth > .02) { g.beginPath(); g.ellipse(mx, my + hr * .2 + mouth * hr * .06, hr * .27, hr * (.05 + .2 * mouth), 0, 0, 7); g.fillStyle = '#6a0f24'; g.fill(); }
@@ -2200,16 +2425,18 @@ function drawWorld() {   // everything except the sky and the score, buttons and
   balloons.forEach(d => { const riding = ride && ride.d === d && ride.phase === 0; drawBalloon(riding ? ridePos() : balloonPos(d), d, riding ? 0 : bob(d), riding ? 0 : A * BALLOON_TAIL); });
   drawPops();
   const actors = enemies.filter(e => !behindWall(e)).map(e => ({d: enemyDepth(e), draw: () => drawEnemy(e)}));
+  if (belle) actors.push({d: belleDepth(), draw: drawBelle});   // level 43
   if (!behind) actors.push({d: playerDepth(), draw: drawMe});
   actors.sort((a, b) => a.d - b.d);   // farthest first
   actors.forEach(a => a.draw());
-  if (special === 'birds' && !over) drawActiveBirdy();   // Birdy flies in front of everything (and, like the balloons, in front of the score and the logo)
+  if (sp('birds') && !over) drawActiveBirdy();   // Birdy flies in front of everything (and, like the balloons, in front of the score and the logo)
   if (bite) drawBiteEffect();   // level 41: the comic burst of the bite
+  if (love) drawLoveEffect();   // level 43: the big heart and the little hearts
 }
 
 function drawHud() {   // the score, level, logo and extra lives: drawn BEFORE the world, so that balloons, Birdy, LamBert and the monsters cover them if they get in the way (the cubes never reach them: the structure always starts below y = 105)
   g.save();
-  g.fillStyle = special === 'night' || (storm && storm.k > .5) ? '#cfd8ff' : '#1d3557'; g.font = '20px -apple-system,Helvetica,Arial,sans-serif'; g.textAlign = 'left';   // (the score is light-coloured on the night sky)
+  g.fillStyle = sp('night') || (storm && storm.k > .5) ? '#cfd8ff' : '#1d3557'; g.font = '20px -apple-system,Helvetica,Arial,sans-serif'; g.textAlign = 'left';   // (the score is light-coloured on the night sky)
   g.fillText('Score ' + score.toLocaleString('en-US'), 14, 30);
   g.fillText('Level ' + level, 14, 54);
   drawLogo(W - 24, 44);
@@ -2221,12 +2448,12 @@ function draw() {
   candleXY = null;
   drawSky();
   drawHud();
-  if (special === 'night') drawNightWorld(); else drawWorld();
+  if (sp('night')) drawNightWorld(); else drawWorld();
   if (storm) { drawStormFront(); syncRainSound(); }   // level 31: gloom, near raindrops and lightning flashes over everything; and the sound of the rain
   else if (rainSound) syncRainSound();   // (fades the rain out after leaving the level)
   drawButtons();
   if (noticeT > 0) { g.textAlign = 'center'; g.fillStyle = '#b4531a'; g.font = 'bold 28px -apple-system,Helvetica,Arial,sans-serif'; g.lineWidth = 5; g.strokeStyle = '#ffffff'; g.strokeText(notice, W / 2, 215); g.fillText(notice, W / 2, 215); }
-  g.textAlign = 'center'; g.fillStyle = special === 'night' || (storm && storm.k > .5) ? '#9fb3e8' : '#4a6a8f'; g.font = '15px -apple-system,Helvetica,Arial,sans-serif';
+  g.textAlign = 'center'; g.fillStyle = sp('night') || (storm && storm.k > .5) ? '#9fb3e8' : '#4a6a8f'; g.font = '15px -apple-system,Helvetica,Arial,sans-serif';
   g.font = '13px -apple-system,Helvetica,Arial,sans-serif';   // smaller and shifted right, to leave room for the two buttons at the left
   g.fillText('Hop with Q E Z C, the arrow keys, or a diagonal swipe', 100 + (W - 108) / 2, H - 20, W - 110);
   if (over || msg) {
@@ -2330,6 +2557,8 @@ function sound(name) {
     case 'birdyAngry': playClip('crow', CROW_VOLUME, CROW_ANGRY_RATE, .12, CROW_ANGRY[0], CROW_ANGRY[1]); break;   // Birdy is cross about the balloon he has just popped: the last caw, a little lower and slower
     case 'birdyPeck': tone(1100, .03, 'square', .03, 700); break;   // a tiny tap: Birdy pecks the balloon
     case 'coin': tone(988, .08, 'square', .042); tone(1319, .35, 'square', .042, 1319, .08); break;   // the classic two-note arcade coin 'ding'
+    case 'twinkle': tone(1568, .08, 'sine', .035, 2093); tone(2093, .14, 'sine', .03, 2093, .07); break;   // LamBelle appears: two soft high notes
+    case 'love': tone(784, .14, 'triangle', .05, 784); tone(988, .14, 'triangle', .05, 988, .13); tone(1319, .4, 'triangle', .05, 1319, .26); break;   // LamBert catches LamBelle: a sweet rising three-note chime
     case 'cubYelp': playClip('howl', HOWL_VOLUME * .8, CUB_HOWL_RATE); break;   // a cub falls to his doom: the howl, high and quick (no synthesized fallback)
     case 'cubGrowl': for (const [rate, delay] of CUB_GROWLS) playClip('growl', GROWL_VOLUME * .7, rate, delay); break;   // the three cubs appear: the growl three times at once, higher and later each time
     case 'growl': playClip('growl', GROWL_VOLUME); break;
