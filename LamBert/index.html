@@ -31,70 +31,143 @@ html,body{touch-action:none;overscroll-behavior:none;-webkit-user-select:none;us
    before. He plays in Safari on a MacBook Pro and on an iPhone/iPad. The code could not be run
    or seen while it was written, so he plays it and reports back; many numbers are tuned by feel.
 
-   0. START HERE: HANDOVER NOTES FOR A NEW CHAT  (written in December 2026, at the end of a very long first chat)
+   0. START HERE: HANDOVER NOTES FOR A NEW CHAT  (rewritten in December 2026, at the end of the SECOND chat; the next chat is the THIRD)
    ------------------------------------------------------------------------------------------------------------
-   You are probably a fresh Claude who has just been handed this file by the owner. Read this section, then sections 12, 13 and 14, then
-   whatever else you need. Everything we decided is recorded in this comment; it is the authority (Claude's memory may also hold a short
-   summary of the project, but trust this file over memory). Then ask the owner what he wants to do next: most likely the next special level.
+   YOU ARE PROBABLY A FRESH CLAUDE who has just been handed this file by the owner at the start of a brand-new chat.
+   THE GAME IS FINISHED. The owner says he is done tweaking it. YOUR TASK NOW IS TO PREPARE IT FOR PUBLICATION ON CRAZYGAMES
+   (crazygames.com, through its developer portal) so that he can earn ad revenue. Do NOT redesign or re-tune gameplay: if the portal's
+   rules force a change, explain it to the owner and ask first. Read this section, then sections 12 and 13 (how to work with him and how to
+   edit this file), then look at section 14 (the levels) when you need it. Everything we decided is recorded in this comment and this comment
+   is the authority (Claude's memory may hold a short summary: the project's file is /areas/qbert-game.md, but it uses some OLD level numbers
+   from before the schedule changed to prime numbers, so trust this file). If the owner has been editing the file by hand (he did once: he wrote
+   the first combinations in the COMBOS table himself), use the file he gives you, not any copy you remember.
+
+   THE OWNER
+   - A programmer (Java, Python, data science) who had never built an app or website before. He plays in Safari on a MacBook Pro and on an iPhone.
+     Claude cannot run Safari, an iPhone, or hear sounds, so he plays it and reports back; he tunes numbers by feel and by ear ('a little too loud /
+     fast / easy'), and every such number is a named constant.
+   - He likes small steps, honest opinions BEFORE building when a choice matters, and plain explanations. He is not a lawyer and neither is Claude.
+   - The game has not been played by him all the way through the later levels: he has played up to about level 60 in earlier versions, and has since
+     tried the newer special levels one at a time and liked them (the Dracula bite and the other levels he looked at were tuned to his taste).
 
    THE OWNER'S GOALS
-   - IMMEDIATE GOAL: post this game on CRAZYGAMES (crazygames.com, via its developer portal) so that he can EARN AD REVENUE. We chose a browser-game
-     portal first because it is cheap, needs no app store review, brings its own audience, and shows whether strangers like the game. Poki
-     (poki.com) is the other big portal: he may apply there too (check each portal's current terms on exclusivity first). He is NOT planning to host
-     it himself with ads: self-hosted ads need traffic he does not have. (It is currently on his GitHub Pages site for his own testing.)
-   - LATER, ONLY IF THE GAME TURNS OUT TO BE POPULAR: put it on the APPLE APP STORE (and perhaps Google Play). Notes for that day: Apple charges an
-     annual developer fee (about $99) and 15% commission for small developers (Small Business Program); Google Play charges $25 once and 15% on
-     the first $1M; both change, so look them up again. Wrapping this HTML in a native shell (for example Capacitor) risks rejection under App
-     Store guideline 4.2 (minimum functionality / web wrapper) unless some native features are added (Game Center, haptics...); the alternatives
-     are a native Swift rewrite or an engine such as Godot. Claude cannot run Xcode or an emulator, so the owner would have to build and test.
-     Planned money model for stores: free with ads (rewarded ads, such as 'watch an ad for an extra life', annoy people least) plus a one-time
-     'remove ads' purchase of a couple of dollars. NOT: paying up front, or locking levels behind a payment (the levels are not different enough).
-   - He is not a lawyer and neither is Claude: get a proper IP check (name LamBert versus Q*bert, see section 9) before charging money.
+   - IMMEDIATE: publish on CRAZYGAMES to earn AD REVENUE. A browser-game portal is cheap, needs no app store review, brings its own audience and shows
+     whether strangers like the game. Poki (poki.com) is the other big portal: he may apply there too, but check each portal's current terms on exclusivity
+     first (this game is portrait-shaped, so check what screen shapes each portal accepts). He is NOT planning to host it himself with ads (he has no traffic).
+   - LATER, ONLY IF THE GAME IS POPULAR: the Apple App Store (and perhaps Google Play). Notes for that day: Apple's annual developer fee (about $99) and
+     15% commission for small developers (Small Business Program); Google Play $25 once and 15% on the first $1M; both change, so look them up again.
+     Wrapping this HTML in a native shell (for example Capacitor) risks rejection under App Store guideline 4.2 (minimum functionality / web wrapper) unless
+     native features are added (Game Center, haptics...); the alternatives are a native Swift rewrite or an engine such as Godot. Planned money model for stores:
+     free with ads (rewarded ads, such as 'watch an ad for an extra life', annoy people least) plus a one-time 'remove ads' purchase of a couple of dollars.
+     NOT: paying up front, or locking levels behind a payment. Get a proper IP check (the name LamBert versus Q*bert, see section 9) before charging money.
 
-   WHAT IS LEFT TO DO BEFORE SUBMITTING TO CRAZYGAMES (none of this is done yet; verify every requirement against the CURRENT docs at
-   https://docs.crazygames.com , especially /requirements/intro and /requirements/technical, because rules change):
-   1. Finish the special levels the owner wants (section 14): all the special levels the owner has designed so far are built (23 Birdy, 29 wolfPack and 31 rain were added in the second chat; he has played 23, 29 and 31 and liked them); every special level up to 43 is built (37 wolfCubs, 41 dracula and 43 lamBelle were built in the third chat); still saved for later: the rival ram of level 43 (section 14). THE OWNER DECIDED THAT HE IS DONE CREATING NEW SPECIAL LEVELS: from level 47 on the special levels COMBINE the existing features (COMBOS in the code, see section 14): he made 47 to 71 himself and asked Claude to make up the rest up to level 200 (73 to 199, all built, with 3 or 4 features each from 73) and random combinations beyond 200; there is
-      also the future idea of three small Wolfys popping out of the costume. He wants to try them one at a time and play-test each.
-   2. Add the CrazyGames SDK (a script tag that goes before the game's own script; it only works on crazygames.com and on localhost). Write the game so it
-      also works when the SDK is absent (test with something like typeof window.CrazyGames), so one file works on GitHub Pages and on CrazyGames. Hook up:
-      gameplay start and stop events (game start, pause, resume, Game over, level clear screens), following the portal's mute setting, and ads through
-      the SDK ONLY (a mid-game ad at Game over before a restart, maybe a rewarded ad for an extra life). No other ad network, no external login.
-      The game must land directly in gameplay (it does: there is no title screen). Content must suit PEGI 12 (it does). If the game ever
-      collects personal data beyond the SDK's events they require a privacy notice (it collects none: the high score names stay in the player's own browser).
-   3. DELETE THE TEMPORARY LEVEL MENU (the HTML select with id levelMenu, its CSS rule and the code marked TEMPORARY; see section 14).
-   4. Upload format: a zip of the build folder with the game as index.html at the top level (rename lambert.html; no other files are needed because the sound clips
-      are embedded as base64 text in SOUND_CLIPS at the bottom of the file). CrazyGames asks for a small initial download (we are about 160 KB).
-      Confirm the exact steps in their upload screen. The game is portrait-shaped (a 483 x 680 canvas that scales to fit); CrazyGames accepts portrait
-      games. (Poki wanted a 16:9 canvas, so a Poki version would need a landscape layout.)
-   5. High scores use the browser's localStorage (top 10 with names, see section 4); CrazyGames backs localStorage up for logged-in players, but check that the
-      'progress save' option is set in the submission. A global leaderboard was NOT built: the SDK's leaderboards are by invitation, and own server-side
-      leaderboards cost money and need protection against cheating.
-   6. Licenses: the three recorded sounds come from Pixabay (section 7b: its license allows use in a game, but they are not public domain: re-read the
-      license before publishing; a credit is optional). Check the owner's own right to use anything else he adds.
-   7. NOT YET TESTED ON A REAL IPHONE: the pause and mute buttons use pointer events (tap only, never a swipe), the name box for high scores,
-      and the 'auto pause when the page is hidden'. Ask the owner to try them on his iPhone and report.
+   WHERE THE GAME STANDS (the details are in sections 4 to 8 and 14)
+   - One HTML file (about 310 KB, of which about 60 KB is the four recorded sound clips embedded as base64 text in SOUND_CLIPS at the very bottom). It is a
+     Q*bert-style arcade game on a randomly generated block of cubes (section 2): LamBert the lamb eats all the grass while monsters chase him; balloons let him
+     escape. No title screen: it starts straight in play. Score, extra lives, a pause button, a mute button, and a top-10 high score table with names kept in the
+     browser's localStorage. Controls: keys Q E Z C or the arrow keys, or a diagonal swipe on a phone.
+   - THE LEVELS (section 14 has every detail, including each design decision of the owner's). Level 2 and every level that is not special are ordinary
+     (red balls, and now and then Wolfy in his sheep costume). SPECIAL LEVELS are level 1 and the PRIME numbers from 3 on. The pattern is never announced to the player.
+       Single features: 1 no Wolfy (red balls only), 3 black balls, 5 angry costume, 7 regrowing grass, 11 Super Wolfy, 13 big 8 x 8 board, 17 gold coins,
+       19 night with a candle, 23 Birdy the crow pecks the balloons, 29 wolf pack, 31 thunderstorm (with a rainbow when you clear it), 37 three small Wolfys
+       pop out of the costume, 41 LamBert as Dracula who can secretly bite Wolfy, 43 LamBelle the ewe (catch her for a love heart).
+       From 47 on every special level COMBINES several of those features (the COMBOS table in the code: 47 to 71 were made by the owner, 73 to 199 by Claude
+       at his request, 3 or 4 features each); beyond level 200 each special level gets a RANDOM combination of 3 or 4 features (randomCombo, repeatable per level).
+       CLASHES lists the pairs that must never be combined (for example night with Dracula, and a big board with regrowing grass, which could not be cleared).
+   - DIFFICULTY: there is NO speed ramp any more (SPEED_STEP = 1 and LEVEL1_TIME = 1, see section 14): the owner found the old ramp unpleasant (too slow at the
+     start, too fast at the end). Instead the game gets busier: the pause between balls (SPAWN_EVERY) shrinks evenly from 4 s on level 1 to 2 s on level 200 and stays 2 s
+     above that (spawnEvery()), and MAX_ENEMIES is 99 (no limit).
+   - EVERYTHING THE GAME CONTAINS IS ORIGINAL (art is drawn with canvas code; no image files). The recorded sounds come from Pixabay (section 7b has the URLs).
+   - THE TEST MENU: a drop-down at the top of the screen lets you jump to any level from 1 to 100 and to every special level up to 200. It is TEMPORARY and must be
+     deleted before publishing (step 3 below).
 
-   WHERE THE GAME STANDS (details in sections 4 to 8 and 14): the game is playable and feature-rich. Done: all the rules, monsters, balloons, recorded and
-   synthesized sounds, pause, top-10 high scores, tufts of grass, a speed ramp (each level 1% faster; LEVEL1_TIME = 1.2 makes level 1 a bit
-   slower than the original tuning; BOTH SWITCHED OFF in the second chat: SPEED_STEP = 1 and LEVEL1_TIME = 1, see 'SPEED RAMP' in section 7/14, because the owner found level 1 too slow and boring and the later levels just too fast; he will make
-   higher levels harder some other way later, maybe with more monsters), and BUILT special levels on the secret PRIME-NUMBER schedule (it was the Fibonacci numbers until the owner changed it in the second chat, because they came too rarely): 1 red balls only (no Wolfy yet), 3 black balls, 5 angry costume, 7 regrowing grass, 11 Super Wolfy,
-   13 big 8 x 8 board with four balloons, 17 gold coins, 19 night with a candle (a lot of art and lighting code), 23 Birdy the crow, who pecks the balloons, 29 the wolf pack, 31 a thunderstorm (the last three added in the second chat), 37 the three small Wolfys, 41 LamBert as Dracula and 43 LamBelle (all three added in the third chat). The owner has played the game to about level 60
-   and liked it. He tunes numbers by feel and ears: expect him to say 'a little too loud / fast / easy'; each is a named constant.
+   WHAT HAPPENED IN THE CHATS (so you know why things are as they are)
+   - FIRST CHAT: the core game: rules, board generator, monsters, balloons, recorded and synthesized sounds, high scores, pause, touch controls, the first special
+     levels on a Fibonacci schedule (levels 1, 3, 5, 8, 13, 21, 34, 55 were built).
+   - SECOND CHAT (very long; it ended because the owner ran out of chat time): redrew Wolfy (front legs, a proper tail, paws together); level 1 became Wolfy-free;
+     the schedule changed from Fibonacci to PRIME numbers (the features were renumbered in order, and every comment too); the speed ramp was switched off; built Birdy
+     (23), the wolf pack (29), the thunderstorm (31), the wolf cubs (37), LamBert as Dracula with the bite (41) and LamBelle (43); changed the code so that a level can have
+     SEVERAL features at once (sp('name') instead of testing one name); wrote the combinations; found and fixed several bugs by playing every pair of features with a bot;
+     added the shrinking pause between balls. The owner tuned many numbers by playing (volumes, the bite length, Wolfy's speed on the Dracula level...).
+   - THE THIRD CHAT (yours) is for publication only.
 
-   HOW THE FIRST CHAT WORKED (so you can work the same way):
-   - Claude runs in the claude.ai chat with a Linux sandbox. Copy the file to the working folder, edit it with small Python string replacements (assert that each
-     old string occurs exactly once), syntax-check the script tags with node (new Function on the text between the script tags), and TEST IN HEADLESS
-     CHROMIUM with Playwright (python; Chromium works; webkit and firefox are not installed): load the file, call jumpToLevel(n), evaluate game variables,
-     press keys, take screenshots (use device_scale_factor 2 to 4 and look at them with the image viewer; crop and enlarge details). Claude cannot HEAR the sounds or play
-     by hand, so say so plainly and let the owner judge. performance.now can be stubbed to freeze animations for screenshots.
-   - SAVING THE RESULT: write the final file with rm -f first and then cp into /mnt/user-data/outputs/ (a plain cp over an older, longer file once
-     left stray text after the closing html tag, which then showed up on the page), check with cmp that the copy is identical and that nothing follows
-     the closing html tag, then call present_files. Do not print or view the long base64 lines in SOUND_CLIPS at the bottom (use grep with cut -c1-200).
-   - TWO BUGS WE HIT MORE THAN ONCE: (a) replacing the start of a line of code with new text that ends in a // comment swallows the rest of the old
-     line into the comment (keep comments on their own line or at the end of the whole line); (b) using a variable (const) before its definition in a
-     function that runs every frame crashes the game on every frame: always run the new code in the headless browser and watch for page errors.
-   - ALWAYS keep this big comment up to date with every change (the owner insists), and keep every tunable number a named constant.
-   - After any edit, add a short note about durable decisions to Claude's memory if memory tools exist (the project's file is /areas/qbert-game.md).
+   YOUR TASK: PREPARE THE GAME FOR CRAZYGAMES. Do these in order and report to the owner after each step. Verify EVERY requirement against the CURRENT docs at
+   https://docs.crazygames.com (use web search and fetch; read at least the requirements pages, the SDK quick-start, and the pages on ads, game events and saving data;
+   the rules and the SDK change, so do not trust the outline below, which is from memory).
+   1. FIRST ASK THE OWNER: for the current file; whether he already has a CrazyGames developer account (he applies and uploads himself; Claude cannot log in for him);
+      and what he wants from ads (the sensible default: a mid-game ad at Game over before a restart, and maybe a rewarded ad for an extra life; no banners).
+   2. READ THE DOCS and give the owner a short list of what CrazyGames requires: file size limits, how the game must be packaged and launched, supported devices and
+      screen shapes (this game is portrait, a 483 x 680 canvas that scales to fit), audio rules (sound must not start before the player interacts; the portal's mute
+      setting must be respected), what the game may not do (external links, other ad networks, external login, collecting personal data), content rating (the game should
+      be suitable for all ages: it is cartoon-style and has no blood), the QA checklist, and what graphics and texts the submission form wants (cover images in several sizes, a title, a description, tags).
+   3. DELETE THE TEMPORARY TEST MENU: the HTML select with id levelMenu, its CSS rule (marked TEMPORARY), buildLevelMenu() and syncLevelMenu() and the calls to them, and
+      the code that reads the menu. jumpToLevel() is only used by the menu and by tests: remove it, or keep it harmlessly. Search the file for 'TEMPORARY' and 'levelMenu'.
+      Keep a copy of the version WITH the menu: the owner may want it for later testing.
+   4. ADD THE CRAZYGAMES SDK (as far as Claude remembers, version 3: a script tag for the SDK, then an init call; check the docs). Write the game so that it STILL WORKS
+      WITHOUT the SDK (test for it, for example typeof window.CrazyGames), because the SDK only works on the portal (and perhaps on localhost; check): one file must work on the portal and
+      when it is simply opened from a file or another web server. Hook up (names to be checked in the docs): the loading events if required; 'gameplay start' when play begins or resumes and 'gameplay stop' when the
+      game is paused (the pause button, a hidden page), when LamBert dies and the pause is on, on level-clear messages if they stop play, and at Game over; mid-game ads at
+      Game over (and never in the middle of play); possibly a rewarded ad for an extra life; muting when the portal asks; the portal's saving of progress if the owner wants
+      high scores to follow the player (the table uses localStorage: see section 4; a global leaderboard was NOT built on purpose: own servers cost money and need
+      protection against cheating). Every call must be wrapped so that an SDK failure can never stop the game (try/catch, and a callback for 'ad finished or failed').
+      TEST with a small fake SDK of your own (an object with the same methods that logs the calls) in headless Chromium, both with and without it.
+   5. MOBILE AND SAFARI: the owner must test on his iPhone and in Safari, since Claude can only run Chromium (only Chromium was ever used for testing). Things never
+      tested on a real device: the pause and mute buttons, the name box for the high scores, 'auto pause when the page is hidden',
+      swipe controls, how the sound unlocks on iOS (unlockAudio), and above all FRAME RATE on a phone for the heaviest scenes: the night level (it draws the whole world on a
+      second canvas every frame), the big 8 x 8 board, and the thunderstorm. If it is slow, the first things to cut are in drawNightWorld() and in the rain drawing (section 14).
+   6. LICENSES AND LEGAL: the four recorded sounds come from Pixabay (section 7b lists the pages): re-read the current Pixabay license, check that nothing forbids use in a
+      portal game, and keep a note of the URLs. A credit is optional. Look at section 9: the game's MECHANICS follow Q*bert but all art, names and sounds are original; CrazyGames
+      may still ask about it: be ready to explain, and never claim legal certainty.
+   7. PACKAGE: a zip with the game as index.html at the top level (rename lambert.html; nothing else is needed, because there are no image or sound files). Open the
+      unzipped folder through a local web server (python -m http.server) in headless Chromium and play a few seconds to be sure it works from a plain folder.
+   8. SUBMISSION MATERIALS: help the owner write the title, a short description, how-to-play text (the controls are in the hint line at the bottom of the screen), and tags.
+      Cover images can be made by rendering the game in headless Chromium (jumpToLevel, then screenshots at the sizes the form asks for; pick good scenes: Dracula biting
+      Wolfy, the storm with a rainbow, LamBelle with a heart) or by drawing characters large on a test canvas (see 'HOW TO TEST' below).
+   9. AFTER HE SUBMITS: help with whatever the QA team reports. Expect requests about loading time, sound, pause behaviour and mobile controls.
+   DO NOT: add other ad networks, collect personal data, add a title screen without asking, change gameplay numbers without asking, or leave the TEMPORARY test menu in.
+   ALWAYS: keep this big comment up to date with every change (the owner insists) and keep every tunable number a named constant.
+
+   HOW TO WORK ON THIS FILE (the method that worked for two long chats)
+   - Claude runs in the claude.ai chat with a Linux sandbox. Copy the file to the working folder, edit it with small Python string replacements (ASSERT that each old
+     string occurs exactly once), and after EVERY edit syntax-check BOTH script tags with node (the file has TWO script tags: the game is the first, the sound clips are
+     the last; test each with new Function on its text). Then TEST IN HEADLESS CHROMIUM with Playwright (python): load the file with page.goto('file://...'), wait a
+     moment, and use page.evaluate to run JavaScript in the game. Watch for page errors (page.on('pageerror')).
+   - HOW TO TEST (all of this was done in the second chat):
+       * Every top-level let, const and function of the game is reachable from page.evaluate by name (jumpToLevel(n), level, special, specials, sp('birds'), enemies,
+         balloons, h, N, pi, pj, hop, update(dt), draw(), spawn(), move(di, dj), die() ...). To try any combination of features: COMBOS[997] = ['night', 'birds']; jumpToLevel(997)
+         (997 is a prime, so it is a special level), after entering = false; over = false.
+       * To play a scene: freeze the game by setting dying = 1e9 (everything stops, drawing goes on), or replace update with an empty function; put a monster or LamBelle where you
+         want it by assigning to enemies or belle; step the animation by hand (for example bite.t = something, or love.t = something) and take a screenshot each time.
+       * A BOT: a loop inside one page.evaluate that calls update(0.016) and draw() (draw every 4th frame to save time) for 1500 frames, with LamBert hopping at random or
+         chasing a goal, lives topped up (if (lives < 3) lives = 3) so that the test is never cut short by Game over, sound and playClip replaced by empty functions, and Math.random
+         replaced by a seeded generator when you want identical boards for a comparison. Wrap the loop in try/catch and report the error. This is how all 78 pairs of features
+         and all 32 combinations were tested for crashes. It found real bugs that a human would have found only much later.
+       * SCREENSHOTS: device_scale_factor 2 to 4, crop around the action with PIL and view the picture. To draw a character large: create a second canvas, swap the game's global
+         g (the 2D context) and A (the cube size) for it, call drawPlayer(x, y), drawWolfy(x, y, e), drawBirdy(...), and swap them back.
+       * Claude CANNOT HEAR sounds. Never claim that a sound is good: describe what it does and let the owner judge.
+   - SAVING THE RESULT: write the final file with rm -f first and then cp into /mnt/user-data/outputs/ (so that no leftover tail of an older, longer file can remain after the closing
+     html tag), check with cmp that the copy is identical and that nothing follows the closing html tag, then call present_files. Do not print or
+     view the long base64 lines in SOUND_CLIPS at the bottom (use grep with cut -c1-200).
+   - BUGS WE HIT MORE THAN ONCE, AND HOW TO AVOID THEM:
+       (a) Replacing the start of a line of code with new text that ends in a // comment swallows the rest of the old line into the comment (and may silently delete code, or break
+           the syntax): keep comments on their own line or at the very end of the whole line.
+       (b) Using a variable before its definition in code that runs at start-up or every frame crashes the game: always run the new code in headless Chromium and watch for page errors.
+       (c) The syntax check must cover BOTH script tags (a missing comma in SOUND_CLIPS, caused by a // comment at the end of the previous entry, silently disabled all the recorded
+           sounds while the game itself still ran).
+       (d) mixHex(a, b, t) accepts only '#rrggbb' strings and returns an 'rgb(...)' string: never feed it its own output (the browser silently ignores an invalid colour, and the object is
+           then painted in whatever colour was set before: the storm clouds were invisible for that reason).
+       (e) Canvas state leaks: drawCubes sets its outline pen once before its loop, so any function called from inside it must use g.save() and g.restore() (the rain ripples once gave the
+           cubes pale outlines in a random pattern).
+       (f) State that must not survive a level change or a death (a bite, a love scene, Birdy, the storm, LamBelle) must be cleared in newLevel(), die() and place().
+       (g) NEVER test the old single name 'special' in game code: a level can have several features at once, so always ask sp('name').
+       (h) JavaScript reserved words such as case cannot be variable names (a test script failed on that); a short name such as sp must not be reused for a local variable.
+   - AFTER ANY EDIT, add a short note about durable decisions to Claude's memory if memory tools exist.
+
+   THINGS NOT YET VERIFIED BY ANYONE (be honest about these)
+   - Claude never heard any sound the game plays (thunder, the rain hiss, the soft twinkle and love chime, the quick synthesized bleeps, how the crow, bleat and howl sound together);
+     the owner has judged the ones he reported on.
+   - Nobody has played every combination from 47 to 199 by hand: they run without crashes and look right in screenshots, but their difficulty and fun are untested.
+   - Nothing has been run in real Safari or on a real iPhone since the new levels were added (only headless Chromium).
 
    1. THE GAME
    -----------
@@ -172,7 +245,7 @@ html,body{touch-action:none;overscroll-behavior:none;-webkit-user-select:none;us
 
    5. MONSTERS (all hop one column at a time, only onto columns that have cubes)
    -----------------------------------------------------------------------------
-   - Spawning: the first ball 3 s after a level starts, then every 4 s (SPAWN_EVERY; both times are multiplied by 'speed', see section 14), if fewer than 3 monsters are on the board, a ball drops straight down
+   - Spawning: the first ball 3 s after a level starts, then every 4 s on level 1 (SPAWN_EVERY, shrinking to 2 s on level 200: see spawnEvery(); both times are multiplied by 'speed', see section 14), if fewer than MAX_ENEMIES (now 99, i.e. no limit; it was 3) monsters are on the board, a ball drops straight down
      from the top of the screen onto a column next to the rear-most one (never onto it, so a LamBert who
      stands still there is safe). Red ball: hops randomly toward the viewer and falls off the bottom.
      Costume ball (Wolfy in disguise): same, but when it reaches a column with no way on it sits and shakes
@@ -307,8 +380,9 @@ html,body{touch-action:none;overscroll-behavior:none;-webkit-user-select:none;us
    11. IDEAS NOT DONE YET
    ----------------------
    Sound effects are done (see 7b) but the author of the code has never heard them: expect to tune volumes.
-   Difficulty that grows with the level (1% faster per level) and variety in the higher levels (special levels) are
-   largely built: see section 14 (everything is built; the only thing saved for later is level 43's rival ram). Still open: tuning after more play-testing, and everything in the CrazyGames to-do list in section 0. Worth re-checking after
+   Difficulty that grows with the level is now done by a shrinking pause between balls (the speed ramp of 1% per level was switched off: see section 14), and the variety
+   in the higher levels (special levels) is built: see section 14 (everything is built; the only thing saved for later is level 43's rival ram, a rival ram who tries to win
+   LamBelle before LamBert does). Still open: tuning after more play-testing, and everything in the CrazyGames to-do list in section 0 (the owner says the game itself is finished). Worth re-checking after
    any change: how the screen fits on an iPhone held upright, that balloons are not hidden by cubes on odd
    shapes, and that every level can still be finished. Visual polish is done in small steps and the owner
    reviews each step before the next.
@@ -319,12 +393,18 @@ html,body{touch-action:none;overscroll-behavior:none;-webkit-user-select:none;us
    small steps, and he describes problems precisely (a good sign: trust his observations). Keep every tunable
    number a named constant, keep the code readable (descriptive names, comments), and explain the reasoning
    behind changes. Say plainly when something could not be tested.
+   WHAT HE HAS SAID ABOUT TASTE (from two long chats): he does not like a game that speeds up from level to level (too slow at the start, too fast at the end), a pale
+   or white face on LamBert, sharp synthesized sounds (a synthesized 'slap' for the Dracula bite was removed; the recorded clips please him more), animations too fast
+   to see (he asks for them to be slowed down 'so that I can see it properly', and then picks the speed himself), and clutter that hides the point (a see-through comic burst
+   replaced a big opaque one). He likes surprises when they are explained honestly ('surprise me' produced the rainbow after the storm), small pieces of humour (the backwards bleat,
+   Birdy blinking, the little hearts), and being told what Claude measured (for example how hard a random chase is to win) instead of guesses. When he says 'Continue' he just wants
+   the work to go on. He answers questions about choices briefly, and expects Claude to decide the small ones and to say which it decided.
 
    13. PRACTICAL NOTES FOR WHOEVER EDITS THIS FILE
    -----------------------------------------------
    - The game cannot be played by hand or heard while it is being edited. It CAN be syntax-checked (node: take the text between the script tags and
-     run it through new Function(...)), run and screenshotted in headless Chromium with Playwright, and driven from tests (jumpToLevel, keys, evaluate): see
-     section 0 for how, and for two bugs to avoid. Re-read the code around any change, and ask the owner to play it and report back, especially about sound, speed and feel.
+     run it through new Function(...), for BOTH script tags), run and screenshotted in headless Chromium with Playwright, and driven from tests (jumpToLevel, keys, evaluate): see
+     section 0 for how, and for the bugs to avoid. Re-read the code around any change, and ask the owner to play it and report back, especially about sound, speed and feel.
    - Make small, exact edits rather than rewriting the file, and keep THIS COMMENT up to date with every change
      in rules, numbers or look: it is the only memory a brand-new chat has. (Some notes also live in Claude's
      memory, but this comment is the authority.)
@@ -332,7 +412,9 @@ html,body{touch-action:none;overscroll-behavior:none;-webkit-user-select:none;us
      original game's snake is Coily: never use that name. Wolfy's disguise is the 'costume' ball.
    - Decisions the owner has already made and does not want reopened without a good reason: swipes (no arrow
      buttons, no tap-on-column), balloons (no baskets, no flying discs), N = 6, a chubby black-faced LamBert,
-     a lean scary Wolfy, no background music. (N = 6 stays the normal size; only the special level 13 uses N = 8.)
+     a lean scary Wolfy, no background music. (N = 6 stays the normal size; only the special level 13 uses N = 8.) Also settled in the second chat: NO SPEED RAMP (the game
+     gets busier instead: shrinking pause between balls); level 1 has no Wolfy; special levels are level 1 and the primes (not Fibonacci); no different fur tones for the wolf pack
+     and no howl when the pack is complete; the Dracula LamBert keeps his normal dark face; no synthesized bite sound; LamBelle is worth 1500 and Wolfy's death 1000.
 
    14. LEVELS: THE SPEED RAMP AND THE SPECIAL LEVELS
    -------------------------------------------------
@@ -459,7 +541,7 @@ html,body{touch-action:none;overscroll-behavior:none;-webkit-user-select:none;us
          * THE SURPRISE: when the level is cleared the storm BREAKS during the 'Level clear!' pause: the rain fades (RAIN_CLEAR_FADE), the clouds turn white, the sky turns blue and a RAINBOW arches over the board. The 'Level clear!' pause is longer on this level (RAIN_CLEAR_PAUSE = 2.8 s instead of LEVEL_CLEAR_PAUSE = 1.3 s) so that the player can enjoy the rainbow; the owner asked for 'slightly longer' and it is easy to give every level a longer pause.
          * The storm keeps going during the short pause after LamBert is hit, and freezes when the player pauses. It is not combined with anything else (no Birdy, no night).
          IDEAS NOT DONE for the rain: puddles that grow on the cube tops; Wolfy (or LamBert) shaking off water; lightning that hits a tall column and makes the nearby monsters jump; an occasional rumble with no flash.
-     37  wolfCubs (BUILT in the third chat; the owner has not played it yet; it was his idea, first assigned to level 377 and then, after the schedule changed, to level 37): when the costume pops, THREE small Wolfys ('cubs') come
+     37  wolfCubs (BUILT in the second chat; the owner has not played it yet; it was his idea, first assigned to level 377 and then, after the schedule changed, to level 37): when the costume pops, THREE small Wolfys ('cubs') come
          out instead of one. WHAT IT DOES (the code is next to the Super Wolfy constants: CUB_ constants, cubsFrom(), cubStep(), cubSafeSteps(), activeEnemies(), distMap(); e.cub marks a cub):
          * Each cub is CUB_SIZE = 0.6 of a normal Wolfy (wolfySize(); 'a bit smaller, so that all three would fit inside the costume') and a little quicker (CUB_SPEED = 0.8 multiplies his hop and rest times in enemySpeed()).
            Only the first cub carries the flying wool puffs. The first cub waits CUB_WAIT = 0.3 s and the others set off CUB_STAGGER = 0.12 s after each other, and each one's FIRST hop goes a different way when the column allows it.
@@ -473,7 +555,7 @@ html,body{touch-action:none;overscroll-behavior:none;-webkit-user-select:none;us
          * The three cubs count as ONE monster towards MAX_ENEMIES (activeEnemies()), so red balls keep dropping as on other levels, and no second costume ball drops while any cub is alive (as with Wolfy). Cubs kill LamBert on
            contact like Wolfy, can be lured off the edge by a balloon ride like Wolfy (LURE_POINTS each) and get stranded like Wolfy if LamBert becomes unreachable.
          IDEAS NOT DONE: a cub-sized howl when they appear; cubs that grow into full Wolfys over time; different fur tones (the owner declined fur tones for the wolf pack of level 29, so ask first).
-     41  dracula (BUILT in the third chat; the owner has not played it yet; his idea): LamBert is a VAMPIRE dressed up as DRACULA, and for once LamBert can actually KILL Wolfy. The player is never told. The block 'Special level 41'
+     41  dracula (BUILT in the second chat; the owner has not played it yet; his idea): LamBert is a VAMPIRE dressed up as DRACULA, and for once LamBert can actually KILL Wolfy. The player is never told. The block 'Special level 41'
          above newLevel() has the logic (fleeStep, lambDist, startBite, bitePositions, updateBite, endBite, updateCorpse, drawBiteEffect and the BITE_ / DRACULA_ / CORPSE_ / HOWL_SLAIN constants); the Dracula look is in
          drawPlayer (and drawCapeBehind, drawCollarFront, drawCapeFront above it), and the bitten Wolfy in drawWolfy (e.drain, e.topple, e.xEyes).
          * WHO DIES: ANY contact between LamBert and Wolfy kills WOLFY, never LamBert: LamBert lands on Wolfy's column (landed()), or Wolfy lands on LamBert's (arrived()), or they hop towards each other's columns (checkSwap(),
@@ -496,7 +578,7 @@ html,body{touch-action:none;overscroll-behavior:none;-webkit-user-select:none;us
          * THE DRACULA LOOK (drawPlayer, only on this level and not on the extra-lives icons): a crimson-lined black cape with a scalloped hem that flutters (hanging behind him, flaring at the sides, when seen from the front; covering his back, with
            a crimson-rimmed collar, from behind), a high stand-up collar, his NORMAL dark face and woolly top-knot (the first version had a PALE face and slicked-back black hair with a widow's peak so that the peak would stand out, but the owner found a white face odd on LamBert: do not bring it back), red irises with stern brows, and two white fangs under the muzzle. He is still a lamb underneath (white wool body, ears).
          IDEAS NOT DONE: a few little bats flying off when he kills; blood is deliberately not shown (the drain to pale gray keeps it kid-friendly); Wolfy shrinking as he is drained.
-     43  lamBelle (BUILT in the third chat; the owner has not played it yet; his idea): a very pretty EWE with a BOW IN HER HAIR appears and hops randomly around the board. Her name is LamBelle, but the player is never told. If LamBert catches
+     43  lamBelle (BUILT in the second chat; the owner has not played it yet; his idea): a very pretty EWE with a BOW IN HER HAIR appears and hops randomly around the board. Her name is LamBelle, but the player is never told. If LamBert catches
          her, a LOVE HEART is shown and he gets points (the owner first said +1000, then changed it to +1500). The block 'Special level 43' above newLevel() has it all: belle, belleT, belleCaught, love, spawnBelle, belleSteps, updateBelle, startLove, lovePositions, updateLove, endLove,
          drawBelle, drawHeart, drawLoveEffect, drawBow, and the BELLE_ / LOVE_TIME constants. The level otherwise plays like an ordinary one (red balls, costume balls, Wolfy); LamBelle is harmless and she and the monsters ignore each other.
          * ENTRANCE: BELLE_FIRST = 5 s after the level starts she appears on a random column that LamBert can reach (preferably 3 or more hops away from him) with a pop (she scales up) and a few twinkling stars and a soft 'twinkle' sound.
@@ -511,9 +593,9 @@ html,body{touch-action:none;overscroll-behavior:none;-webkit-user-select:none;us
          * HOW EASY SHE IS (Claude measured, a chasing LamBert on seeded boards): a deliberate chaser catches her about 3 to 4 seconds after she appears (median 2.8 s for a perfect chaser, 3.7 s for one who needs 0.5 s per hop); a faster LamBelle
            (BELLE_REST 0.15) makes no real difference, because a random walker is easy to catch whatever her speed. If the owner wants her more elusive: make her hop AWAY from LamBert some of the time (fleeStep() of level 41 is the model).
          SAVED FOR LATER (the owner said so): a rival RAM who appears and tries to mate with LamBelle before LamBert gets to her.
-     47  angryCostume+regrow (BUILT in the third chat as the first COMBINED level; the owner has not played it yet): the angry costume ball of level 5 (it hops 1.5 times faster, shakes and growls all the way down) together with the regrowing grass
+     47  angryCostume+regrow (BUILT in the second chat as the first COMBINED level; the owner has not played it yet): the angry costume ball of level 5 (it hops 1.5 times faster, shakes and growls all the way down) together with the regrowing grass
          of level 7 (8, 16 and 24 s). The owner's words: 'make level 47 a combination of levels 5 and 7. If that seems to work out well, I will supply you with a longer list of special levels to combine for higher special levels.'
-     HOW COMBINED LEVELS WORK (added in the third chat): the game no longer has ONE special feature per level. newLevel() sets 'specials', a Set of feature names, from featuresFor(level) (which is COMBOS[level] if the level is listed there, else the single
+     HOW COMBINED LEVELS WORK (added in the second chat): the game no longer has ONE special feature per level. newLevel() sets 'specials', a Set of feature names, from featuresFor(level) (which is COMBOS[level] if the level is listed there, else the single
          name in SPECIALS, else 'unassigned'), and the game code asks sp('name') whether the current level has a feature. ALL the old tests of the form  special === 'name'  were converted to sp('name') (37 of them); 'special' itself is now only a LABEL
          ('birds', or 'angryCostume+regrow') used by the test menu and the tests: NEVER TEST IT IN GAME CODE, always use sp(). To define a new combination just add a line to COMBOS, for example  53: ['bigBoard', 'coins'].
          WHAT CAN BE COMBINED: ANY NUMBER of features (the owner asked whether three or four are possible: yes; the hand-made list uses 2, 3 and 4), as long as no pair is in CLASHES. Claude PLAYED ALL 78 PAIRS of features (every one except
@@ -523,7 +605,7 @@ html,body{touch-action:none;overscroll-behavior:none;-webkit-user-select:none;us
          and needs roughly 26 s of perfect hopping to eat them all, and the grass is back after 24 s or 18 s), blackBalls + wolfPack (the wolf pack has no red balls) and wolfPack + dracula (no red balls and a harmless Wolfy: nothing left to
          fear). redOnly is never combined. Night + birds, night + coins and night + superWolfy (glowing red eyes in the dark!) look fine: the night level draws the whole of drawWorld() on its own layer, so Birdy, the bite and the love
          scene are all there, just darkened. BIG-BOARD + REGROW OR RAIN IS THE ONE TO REMEMBER if the owner adds combinations by hand: it cannot be cleared.
-     THE COMBINATIONS (COMBOS in the code, with a one-line comment on each; the first six are the owner's, the rest were made up by Claude in the third chat at the owner's request: 'think of some good combos for me ... avoid special levels
+     THE COMBINATIONS (COMBOS in the code, with a one-line comment on each; the first six are the owner's, the rest were made up by Claude in the second chat at the owner's request: 'think of some good combos for me ... avoid special levels
          that will obviously clash ... fill up all the special levels up to about level 200, and beyond 200 you could just choose randomly selected combos'). The aims: the difficulty builds up (2 features at first, then 3, then 4 from 103); every feature
          appears 7 to 12 times in the list 47 to 199; there is a gentler 'bonus' level now and then (those with coins, LamBelle or Dracula); the hardest is the finale at 199 (a big board, a wolf pack of Super Wolfys, angry costumes).
          47 angryCostume+regrow, 53 bigBoard+birds, 59 coins+wolfPack, 61 rain+superWolfy, 67 dracula+birds, 71 lamBelle+coins (all the owner's), 73 night+coins+wolfCubs, 79 night+superWolfy+birds, 83 rain+lamBelle+coins, 89 bigBoard+angryCostume+wolfCubs,
@@ -533,7 +615,7 @@ html,body{touch-action:none;overscroll-behavior:none;-webkit-user-select:none;us
          193 dracula+bigBoard+superWolfy+birds, 197 night+wolfCubs+angryCostume+blackBalls, 199 bigBoard+wolfPack+superWolfy+angryCostume.
          All 32 combinations (47 to 199) and a sample of ten random ones were played by the bot without a crash, and four of the busiest were looked at on the screen. BEYOND 200 (COMBOS_UP_TO): every special level gets randomCombo(L): 3 or 4 features
          picked at random from COMBO_POOL by a random generator seeded with the level number (so it is the same every time for the same level), never a clashing pair (checked for all 384 special levels up to 3000). The owner thinks nobody will play
-         beyond 200. The test menu lists levels 1 to 100 and the special levels from 101 to 200, so that every combination can be tried. A BUG THE BOT FOUND: newLevel() cleared the love scene but not a bite in progress, so a level that ended
+         beyond 200. The test menu lists levels 1 to 100 and the special levels from 101 to 200, so that every combination can be tried. A SECOND BUG, found when the spawn limit was lifted and the board got busier: if a monster killed LamBert in the very moment that he met LamBelle (or, on a Dracula level, Wolfy), the respawn wiped out his hop while the love scene or the bite was still running, and the drawing code crashed on the missing hop. die() and place() now cancel both scenes, startBite() and startLove() refuse to start while LamBert is dying, and the position code falls back to the column if a hop is missing. A BUG THE BOT FOUND: newLevel() cleared the love scene but not a bite in progress, so a level that ended
          during a bite (the clear timer runs in real time while the game is frozen) started the next level with a stale bite; newLevel() now clears both.
    Considered and NOT chosen: a board that slowly rotates (a turn around the vertical axis would hide LamBert behind the tall rear
    stacks; a left-right mirror flip would avoid that but changes the controls, so it is only a maybe); ice patches that make LamBert slide.
@@ -576,7 +658,7 @@ const LEVEL_CLEAR_PAUSE = 1300;   // milliseconds that 'Level clear!' stays on t
 function rampSpeed() { return speed / LEVEL1_TIME; }   // 'speed' without the level 1 slow-down: 1 on level 1, 0.99 on level 2, and so on (used by the grass regrowth times, which the owner set separately)
 // COMBINED special levels (the owner's idea, from level 47 on): a level can have SEVERAL features at once (two, three or four: any number works), listed here by level number. A special level that is not listed here has the single feature
 // given by SPECIALS (or 'unassigned'), except that special levels BEYOND COMBOS_UP_TO get a RANDOM combination of 3 or 4 features (randomCombo: the same one every time for the same level). The first six combinations are the owner's own;
-// Claude made up the rest (73 to 199) in the third chat, trying to build up the difficulty, to mix the features evenly and to put a gentle 'bonus' level (coins, LamBelle, Dracula) in now and then.
+// Claude made up the rest (73 to 199) in the second chat, trying to build up the difficulty, to mix the features evenly and to put a gentle 'bonus' level (coins, LamBelle, Dracula) in now and then.
 // CLASHES lists the pairs that must NEVER be combined. How they were found: Claude played every one of the 78 pairs of features (not redOnly) for 25 s of game time with a bot and the drawing switched on: NOTHING CRASHED, so these are
 // clashes of looks and gameplay, not of code: night with Dracula (two costumes for LamBert), night with LamBelle (she is lost in the dark), night with rain (the lightning bolts and the rainbow of the rain level are drawn in the sky that the
 // night level replaces), superWolfy with wolfCubs (the cubs would inherit the Super Wolfy flag), regrow with rain (the same thing twice), bigBoard with regrow or rain (UNCLEARABLE: an 8 x 8 board needs about 26 s of perfect hopping to eat
@@ -656,7 +738,7 @@ function gen() {
 }
 
 function place() {            // drop onto the top cube of the rearmost stack
-  pi = 0; pj = 0; hop = null; fall = null; rest = 0; queued = null; ride = null; bump = null; candleLit = true; candleOutT = 0;
+  pi = 0; pj = 0; hop = null; fall = null; rest = 0; queued = null; ride = null; bump = null; candleLit = true; candleOutT = 0; bite = null; love = null;
   facing = {away: false, right: true};
 }
 // A level is finishable if, for every pair of columns, one can be reached from the other
@@ -690,9 +772,11 @@ const GROWL_LEAD = 1.1;   // the growl clip is about 1.1 s long, so it starts th
 const POP_TIME = 0.45;   // seconds the wool puffs fly when Wolfy's costume comes off
 const BALL_REST = 0.35, WOLFY_REST = 0.25;   // pause after each landing, in seconds
 const STRANDED_EXTRA_HOPS = 7;   // a stranded Wolfy hops (the number of columns he is confined to + this many) more times, then jumps to his doom
-const SPAWN_EVERY = 4;       // seconds between new balls on level 1 (later levels multiply it by 'speed', so the balls arrive as fast as they hop and the board does not empty out)
+const SPAWN_EVERY = 4;       // seconds between new balls on level 1 (it is multiplied by 'speed', which is 1 on every level now that the speed ramp is off). From the second chat on it gets SHORTER as the levels go up: see spawnEvery()
+const SPAWN_EVERY_LATE = 2, SPAWN_EVERY_LATE_LEVEL = 200;   // the pause between balls shrinks very gradually and evenly from SPAWN_EVERY (4 s) on level 1 to SPAWN_EVERY_LATE (2 s) on level 200, and stays 2 s on every level above 200. The owner's idea: the game cannot get faster (the speed ramp was not fun: too slow at first, too fast at the end), so it gets busier instead
+const spawnEvery = () => SPAWN_EVERY + (SPAWN_EVERY_LATE - SPAWN_EVERY) * Math.min(1, (level - 1) / (SPAWN_EVERY_LATE_LEVEL - 1));   // the pause between balls on the current level, in seconds (before multiplying by 'speed'): 4.0 on level 1, 3.0 on level 100, 2.0 on level 200 and above
 const FIRST_SPAWN = 3;       // seconds from the start of a level (or of a new life) to the first ball, also multiplied by 'speed'
-const MAX_ENEMIES = 3;
+const MAX_ENEMIES = 99;      // how many monsters may be on the board at once (the spawner waits while this many are present; the three wolf cubs count as one). It was 3 until the owner tried 99, which in practice means no limit: with the pause between balls shrinking, the board gets busier on the higher levels
 // Special level 17 ('coins'): gold coins lie on the grass in plain view. Each patch (except the one LamBert starts on) has a COIN_CHANCE chance of one, worth 200, 300 or 500 points
 // when LamBert lands on that patch (which he must do anyway to eat it, so every coin is collected by the time the level is cleared, unless he dies first). There are always at least MIN_COINS coins.
 // Special level 19 ('night'): the world is dark except for the pool of light round LamBert's candle. NIGHT_DARKNESS: how dark the cubes, balloons and characters are away from the light (0 to 1; it was 0.82, which showed the layout a little too clearly; the sky and the clouds are not affected); NIGHT_LIGHT_RADIUS: the
@@ -992,6 +1076,7 @@ let dying = 0;
 function die() {
   if (dying > 0) return;
   dying = DEATH_PAUSE; lives--; sound('death');
+  bite = null; love = null;   // a bite (level 41) or love scene (level 43) that was just starting is cancelled: LamBert has died (if it carried on, it would find his hop wiped out by the respawn and crash)
 }
 
 function arrived(e) {
@@ -1004,7 +1089,7 @@ function arrived(e) {
 function updateEnemies(dt) {
   if (pause || over) return;
   spawnT -= dt;
-  if (spawnT <= 0) { if (activeEnemies() < MAX_ENEMIES) spawn(); spawnT = SPAWN_EVERY * speed; }
+  if (spawnT <= 0) { if (activeEnemies() < MAX_ENEMIES) spawn(); spawnT = spawnEvery() * speed; }
   const cur = enemies;
   for (const e of cur) {
     if (cur !== enemies) break;   // LamBert was just hit
@@ -1674,7 +1759,7 @@ function fleeStep(e) {   // Wolfy's next hop on level 41: away from LamBert. Nev
   return best;
 }
 function startBite(e, how) {   // LamBert and Wolfy have met: the bite begins (how: 'land', 'arrive' or 'swap')
-  if (bite || e.corpse) return;
+  if (bite || e.corpse || dying > 0 || (how === 'swap' && (!hop || !e.hp))) return;   // (not while LamBert is dying, and a swap needs both of them to be mid-hop)
   let sep;   // the direction from LamBert to Wolfy, a unit step in i, j
   if (how === 'swap') sep = [hop.ti - hop.fi, hop.tj - hop.fj];
   else if (how === 'arrive') sep = [-(e.lastDir ? e.lastDir[0] : lastDir[0]), -(e.lastDir ? e.lastDir[1] : lastDir[1])];   // Wolfy came in from the far side, so LamBert is ahead of him
@@ -1688,7 +1773,7 @@ function bitePositions() {   // where LamBert and Wolfy are drawn during the bit
   const e = bite.e, sep = bite.sep, u = biteU(), L = biteLunge();
   const sv = [(sep[0] - sep[1]) * .866 * A, (sep[0] + sep[1]) * .5 * A];   // the screen direction from LamBert to Wolfy, for one column
   let lp, wp;
-  if (bite.how === 'swap') { lp = hopPos(hop, Math.min(1, hop.t)); wp = hopPos(e.hp, Math.min(1, e.hp.t)); }
+  if (bite.how === 'swap' && hop && e.hp) { lp = hopPos(hop, Math.min(1, hop.t)); wp = hopPos(e.hp, Math.min(1, e.hp.t)); }
   else { lp = P(pi + .5, pj + .5, h[pi][pj]); wp = lp.slice(); }
   const push = bite.how === 'swap' ? 0 : .62;   // Wolfy is knocked back from LamBert's square, so that the two can be seen side by side
   const topple = smooth((u - .7) / .3);
@@ -1806,7 +1891,7 @@ function updateBelle(dt) {
   b.justArrived = false;
 }
 function startLove(how) {
-  if (love || !belle) return;
+  if (love || !belle || dying > 0 || (how === 'swap' && (!hop || !belle.hp))) return;   // (not while LamBert is dying, and a swap needs both of them to be mid-hop)
   let sep;   // the direction from LamBert to LamBelle, a unit step in i, j
   if (how === 'swap') sep = [hop.ti - hop.fi, hop.tj - hop.fj];
   else if (how === 'arrive') sep = [-belle.lastDir[0], -belle.lastDir[1]];
@@ -1818,7 +1903,7 @@ function startLove(how) {
 function lovePositions() {   // where LamBert and LamBelle are drawn during the love scene: [[x, y], [x, y]]
   const sep = love.sep, sv = [(sep[0] - sep[1]) * .866 * A, (sep[0] + sep[1]) * .5 * A];
   let lp, wp, side = .85, mine = .10;   // she stands beside him, a little way along the direction in which he came
-  if (love.how === 'swap') { lp = hopPos(hop, Math.min(1, hop.t)); wp = hopPos(belle.hp, Math.min(1, belle.hp.t)); side = 0; mine = 0; }
+  if (love.how === 'swap' && hop && belle.hp) { lp = hopPos(hop, Math.min(1, hop.t)); wp = hopPos(belle.hp, Math.min(1, belle.hp.t)); side = 0; mine = 0; }
   else { lp = P(pi + .5, pj + .5, h[pi][pj]); wp = lp.slice(); }
   return [[lp[0] - sv[0] * mine, lp[1] - sv[1] * mine], [wp[0] + sv[0] * side, wp[1] + sv[1] * side]];
 }
