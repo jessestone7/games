@@ -2,12 +2,12 @@
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>LamBert</title>
+<script src="https://sdk.crazygames.com/crazygames-sdk-v3.js"></script><!-- CrazyGames SDK v3 (section 15 of the comment). If it cannot load (opened from a file, no network) window.CrazyGames is simply missing and the game runs without it. -->
 <style>
 :root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
 html,body{margin:0;height:100%;background:#bfe0fb;color:#1d3557;font-family:-apple-system,Helvetica,Arial,sans-serif}
 body{display:flex;align-items:center;justify-content:center}
 canvas{max-width:100%;max-height:100%;display:block}
-#levelMenu{position:fixed;top:4px;left:50%;transform:translateX(-50%);z-index:4;font-size:14px;padding:2px 4px;opacity:.9}   /* TEMPORARY test menu: delete with the levelMenu code */
 #nameBox{position:fixed;left:0;right:0;top:7%;display:flex;justify-content:center;z-index:5;touch-action:auto}
 #nameBox[hidden]{display:none}
 #nameBox .card{background:#fffdf6;border:2px solid #3d4650;border-radius:14px;padding:14px 18px 16px;width:min(300px,84vw);text-align:center;box-shadow:0 4px 18px rgba(0,0,0,.25)}
@@ -17,14 +17,17 @@ canvas{max-width:100%;max-height:100%;display:block}
 html,body{touch-action:none;overscroll-behavior:none;-webkit-user-select:none;user-select:none}
 </style></head><body>
 <canvas id="c" width="760" height="680"></canvas>
-<select id="levelMenu" title="TEMPORARY test menu: jump to any level"></select>
 <div id="nameBox" hidden><div class="card"><div class="big">New high score!</div><div id="nameScore"></div>
 <input id="nameInput" maxlength="12" autocomplete="off" autocapitalize="words" spellcheck="false" enterkeyhint="done" placeholder="Type your name">
 <button id="nameOk">OK</button></div></div>
 
+
 <script data-goatcounter="https://jessestone.goatcounter.com/count"
         async src="//gc.zgo.at/count.js"></script>
    
+
+
+
 <script>
 /* =====================================================================================
    LamBert: a Q*bert-style arcade game with an original twist, all in this one HTML file.
@@ -82,8 +85,8 @@ html,body{touch-action:none;overscroll-behavior:none;-webkit-user-select:none;us
      start, too fast at the end). Instead the game gets busier: the pause between balls (SPAWN_EVERY) shrinks evenly from 4 s on level 1 to 2 s on level 200 and stays 2 s
      above that (spawnEvery()), and MAX_ENEMIES is 99 (no limit).
    - EVERYTHING THE GAME CONTAINS IS ORIGINAL (art is drawn with canvas code; no image files). The recorded sounds come from Pixabay (section 7b has the URLs).
-   - THE TEST MENU: a drop-down at the top of the screen lets you jump to any level from 1 to 100 and to every special level up to 200. It is TEMPORARY and must be
-     deleted before publishing (step 3 below).
+   - THE TEST MENU (a drop-down to jump to any level) WAS DELETED in the third chat (step 3). The copy of the game that still has it is the owner's file lambert-with-test-menu.html.
+     jumpToLevel(n) stays in the code, unused by the game, for tests and cover screenshots (a game that used it is never entered in the high scores).
 
    WHAT HAPPENED IN THE CHATS (so you know why things are as they are)
    - FIRST CHAT: the core game: rules, board generator, monsters, balloons, recorded and synthesized sounds, high scores, pause, touch controls, the first special
@@ -94,6 +97,12 @@ html,body{touch-action:none;overscroll-behavior:none;-webkit-user-select:none;us
      SEVERAL features at once (sp('name') instead of testing one name); wrote the combinations; found and fixed several bugs by playing every pair of features with a bot;
      added the shrinking pause between balls. The owner tuned many numbers by playing (volumes, the bite length, Wolfy's speed on the Dracula level...).
    - THE THIRD CHAT (yours) is for publication only.
+   - STATUS OF THE THIRD CHAT (update this as you go): step 1 done (the owner has NO CrazyGames account yet: he must create one at developer.crazygames.com; he chose a midgame ad at Game over
+     only, no rewarded ad, no banners; Escape no longer pauses; high scores use the portal's Data module). Step 2 done (docs read in December 2026: see section 15). Step 3 done (test menu deleted).
+     Step 4 done and tested with a fake SDK in headless Chromium (section 15). Step 6 done on 22 December 2026 (see 'LICENSE CHECK' in section 15). Step 7 done (index.html tested from a plain folder
+     over http). Step 8 done: three covers, two preview videos and the texts were made (see 'COVERS AND VIDEO' in section 15). On 22 December 2026 the developer portal said it accepts no new games until
+     10 January 2027, so the plan is: finish everything now, put the game on itch.io meanwhile for outside play-testers, and submit on or after 10 January. STILL TO DO: step 5 (the owner tests on iPhone and in
+     Safari; nobody has tested on a real iPhone yet), the owner's friends play it start to finish (the form asks for it), step 9 (after he submits).
 
    YOUR TASK: PREPARE THE GAME FOR CRAZYGAMES. Do these in order and report to the owner after each step. Verify EVERY requirement against the CURRENT docs at
    https://docs.crazygames.com (use web search and fetch; read at least the requirements pages, the SDK quick-start, and the pages on ads, game events and saving data;
@@ -222,7 +231,7 @@ html,body{touch-action:none;overscroll-behavior:none;-webkit-user-select:none;us
    ----------------
    1. Controls: keys Q (up-left), E (up-right), Z (down-left), C (down-right), or the arrow keys rotated
       45 degrees (left = up-left, up = up-right, down = down-left, right = down-right); on a touch screen a
-      diagonal swipe anywhere; tap or press Space to restart after Game over; the M key or the speaker button mutes sound; the P or Escape key or the pause button pauses and resumes
+      diagonal swipe anywhere; tap or press Space to restart after Game over; the M key or the speaker button mutes sound; the P key or the pause button pauses and resumes (Escape does NOT pause: on CrazyGames it leaves fullscreen)
       (see 'Pausing' in section 7b). Both buttons are small round buttons side by side in the LOWER LEFT corner (pause on the left; right-handed
       players are unlikely to bump them while swiping), and they react only to a tap, never to a swipe. They were tried at the bottom right (hit by accident while
       swiping), then at the top (in the way of balloons, and odd looking).
@@ -239,9 +248,10 @@ html,body{touch-action:none;overscroll-behavior:none;-webkit-user-select:none;us
       'New high score!' box (an HTML text field, so an iPhone keyboard works) asks for a name (up to 12 letters,
       the last name used is filled in, empty = 'Anonymous'); Enter or OK saves it. The table (best first, with the level
       reached, the new row highlighted) then shows on the Game over screen, and a restart is accepted only after a
-      short pause (overT) and after the name is entered. The table is kept in the browser's localStorage under 'lambert-scores'
-      (the last name under 'lambert-name'): it lives on each player's own device and browser, NOT on the web site that
-      hosts the file, so players never see each other's scores. (A shared leaderboard would need a server.)
+      short pause (overT) and after the name is entered. The table is kept under 'lambert-scores'
+      (the last name under 'lambert-name') by store.get / store.set: in the CrazyGames Data module on the portal (it follows a logged-in player to other devices and falls back to
+      localStorage for guests), in the browser's plain localStorage everywhere else. It lives on each player's own account or browser, so players never see each other's scores.
+      (A shared leaderboard needs a server, or the portal's own leaderboard, which is only for games CrazyGames invites: section 15.)
    4. As in the original, the rear-most column does NOT count when he starts or respawns there; he must hop
       away and land back on it (hence solvable() requires a way back up to it).
    5. Touching a monster kills him, any of these ways: he lands on it, it lands on him, or they hop toward
@@ -324,12 +334,11 @@ html,body{touch-action:none;overscroll-behavior:none;-webkit-user-select:none;us
    shortened and built into a game, which is not standalone use, but nobody should lift the clips out of this file
    and redistribute them as audio. Pixabay's terms can change, so re-read the license (https://pixabay.com/service/license/)
    before publishing the game anywhere. A credit such as "by [contributor] via Pixabay" is optional.
-   PAUSING: the P or Escape key, or the pause button (two bars; it becomes a play triangle while paused), pauses. update() simply stops
+   PAUSING: the P key, or the pause button (two bars; it becomes a play triangle while paused), pauses. update() simply stops
    being called (see the frame loop), so every timer, hop, enemy and balloon freezes; draw() keeps running and fades the screen with
-   'Paused'. Tapping or clicking anywhere, or P, Escape or Space, resumes. The game also pauses by itself when the page is hidden (another
+   'Paused'. Tapping or clicking anywhere, or P or Space, resumes. The game also pauses by itself when the page is hidden (another
    tab, another app) or the window loses focus, but never during Game over or while a name is being typed. The variable is 'paused'; the
-   older 'pause' is something else: a short built-in pause for messages such as Level clear!. (For CrazyGames, call the SDK's
-   gameplayStop() and gameplayStart() when the game pauses and resumes.)
+   older 'pause' is something else: a short built-in pause for messages such as Level clear!. (On CrazyGames the frame loop reports the pause to the portal as gameplayStop() and the resume as gameplayStart(): cgTrack(), section 15.)
    A speaker button (lower left corner, right of the pause button; the M key too) mutes and unmutes, and the choice is remembered. Sound starts ON
    on a computer and OFF on a touch device (people play in public). Browsers only allow sound after the first key
    press or touch, and an iPhone's silent switch may mute it.
@@ -370,10 +379,10 @@ html,body{touch-action:none;overscroll-behavior:none;-webkit-user-select:none;us
    10. HOW THE CODE IS ORGANIZED (roughly top to bottom)
    -----------------------------------------------------
    Constants (N, timings, colors) -> canvas size and projection P() -> gen() board generator -> solvable() ->
-   place/newLevel (with setBoardSize, specialFor) -> move() (input) -> addScore() (points and extra lives), high scores (loadScores, qualifies, endGame, submitName), landed(), die(), update() (game logic,
+   place/newLevel (with setBoardSize, specialFor) -> move() (input) -> addScore() (points and extra lives), the CrazyGames layer (cg, store, restartGame), high scores (loadScores, qualifies, endGame, submitName), landed(), die(), update() (game logic,
    one call per frame) -> monsters (spawn, decide, chase, reachableFrom, doomedHop, hopTo, updateEnemies,
    checkSwap) -> balloons and the ride (makeBalloons, startRide, updateRide, ridePos) -> the cubs of level 37 (cubsFrom, cubStep, cubSafeSteps) -> the Dracula level 41 (fleeStep, startBite, updateBite, endBite, updateCorpse, drawBiteEffect) -> LamBelle on level 43 (updateBelle, startLove, updateLove, drawBelle, drawLoveEffect) -> Birdy on level 23 (updateBirdy, birdyPos, birdyPerchSpot, balloonCenter, drawBirdy, drawActiveBirdy) -> sound (sound, tone,
-   noiseBurst, loadClips, playClip, toggleSound, drawSpeaker, togglePause, drawPauseButton, drawPausedOverlay) -> keyboard and touch handlers -> drawing (drawSky, drawCubes (with tufts), drawScoreTable,
+   noiseBurst, loadClips, playClip, toggleSound, drawSpeaker, togglePause, drawPauseButton, drawPausedOverlay) -> keyboard and touch handlers -> cgInit and cgTrack (CrazyGames) -> drawing (drawSky, drawCubes (with tufts), drawScoreTable,
    drawPlayer = LamBert, drawWolfy, drawCostume, drawRedBall, drawBalloon, drawPops, drawLogo, drawLives, draw)
    -> the frame loop. (Function declarations are hoisted, so the order in the file is only roughly this.)
    Main state: c, h, seen (eaten patches), pi/pj (LamBert's column), hop, fall, ride, bump, rest, queued, facing,
@@ -623,10 +632,47 @@ html,body{touch-action:none;overscroll-behavior:none;-webkit-user-select:none;us
          during a bite (the clear timer runs in real time while the game is frozen) started the next level with a stale bite; newLevel() now clears both.
    Considered and NOT chosen: a board that slowly rotates (a turn around the vertical axis would hide LamBert behind the tall rear
    stacks; a left-right mirror flip would avoid that but changes the controls, so it is only a maybe); ice patches that make LamBert slide.
-   TEST MENU (temporary): a pull-down at the top centre of the page (the HTML <select id="levelMenu">) jumps straight to any level at any time
-   (levels 1 to 100 and the current level; a star marks a special level and shows its internal name). A game that used it is not
-   entered in the high scores. DELETE IT before publishing: the <select>, its CSS rule and the code marked TEMPORARY (see the comment
-   above buildLevelMenu).
+
+   15. CRAZYGAMES (added in the third chat, December 2026; the docs are at https://docs.crazygames.com and change, so re-check them before every submission)
+   --------------------------------------------------------------------------------------------------------------------------------------------------
+   WHAT THE PORTAL REQUIRES (read in December 2026): launch in two phases: a BASIC LAUNCH first (a small share of players for a trial period; ADS ARE OFF and no revenue; the SDK is optional
+   but a gameplay start event is needed to measure the load size), then a FULL LAUNCH if the numbers are good (the full SDK, ads and revenue share). Size: at most 250 MB and 1500 files in all, an initial
+   download of at most 50 MB (20 MB for the mobile home page); this game is one file of about 320 KB. Chrome and Edge must work (Safari too, or the game is switched off there). Portrait games are allowed.
+   Text must be readable in iframes from 800 x 450 up (checked at 907 x 510, 800 x 450 and 1216 x 684 in Chromium: fine). English is required. No custom fullscreen button, no links to other games or stores, no
+   other ad networks, PEGI 12 content. New players must land in gameplay at once (they do). Touch detection must not be used to pick mobile controls (the game uses the portal's device type, see cgInit).
+   Covers (3: landscape 1920x1080, portrait 800x1200, square 800x800; only the game's title as text, no borders, no 'Play' words) and a silent 15 to 20 second preview video (1080p landscape and 2:3 portrait, no black bars,
+   starting on the cover image) are required with the submission. Leaderboards are ONLY for games the portal invites; the Data module (saves, 1 MB limit) is open to all but 'Progress Save' must be ticked in the form.
+   HOW THE GAME USES THE SDK (all of it optional: if window.CrazyGames is missing, or window.CrazyGames.SDK.environment is neither 'crazygames' nor 'local', cg.on stays false and nothing changes):
+   - The SDK v3 script tag is in the <head>. cgInit() (called once near the end of the first script) awaits SDK.init(), sets cg.on, reads the device type, re-reads the saved sound choice and the high
+     scores from the Data module, and registers the portal's settings listener. The game is playable while this waits.
+   - store.get / store.set: the Data module when cg.on, else localStorage. Used for 'lambert-scores', 'lambert-name' and 'lambert-sound'. (The game was never published before, so nothing is migrated.)
+   - cgTrack(), once per frame: gameplayStart() when real play begins or resumes, gameplayStop() on the pause button, at Game over, while a name is typed and during an ad. A pause caused only by the window
+     losing focus (autoPause) is NOT reported: the portal handles focus itself. The short pauses for 'Level clear!' and after a death are not reported either (they last about a second).
+   - restartGame(): on Game over, when the player taps or presses Space to play again, a MIDGAME ad is requested first (cg.adBusy blocks further taps and the prompt reads 'One moment...'). Whatever happens
+     (finished, no ad, ad blocker, too soon, ads off in the Basic Launch, an exception, or 120 s without an answer: AD_TIMEOUT) done() runs once and the new game starts. Never an ad during play; no rewarded ads; no banners.
+   - Sound: audio.pref is the player's own choice; audio.forced is true while the portal's muteAudio setting is on or an ad plays; audio.on (checked by every sound) is pref AND NOT forced, so the portal's setting
+     always wins over the speaker button. applyMute() also suspends and resumes the audio context. unlockAudio() resumes it on any tap or key (this also fixes iOS's 'interrupted' state).
+   - Escape no longer pauses (the portal uses it to leave fullscreen). Arrow keys, Space and the mouse wheel are stopped from scrolling the page (except while typing a name).
+   - happytime() (the portal's confetti) only when a new score beats the old number one.
+   - Not used: loading events (the game loads instantly), banners, rewarded ads, the user and leaderboard modules, reportGameCompletedPercentage (the game is endless).
+   HOW IT WAS TESTED: headless Chromium with a fake SDK that logs every call (init, gameplayStart/Stop, requestAd, data get/set, happytime, a settings callback), with the real script blocked, and with no SDK at all:
+   events at pause, resume, auto pause, Game over and restart; the ad finishing, failing and never answering; portal mute; scores saved through the Data module; a SDK on another domain staying off; a phone device type.
+   LICENSE CHECK (step 6, 22 December 2026): the Pixabay license summary and terms (pixabay.com/service/license, terms last updated 18 November 2024, Pixabay is a Canva Germany GmbH brand) say content may be
+   used free, commercially, without credit and modified; it may NOT be sold or distributed on a 'Standalone' basis (no creative effort applied, in substantially the same form), whereas combining it with other
+   media into a new creative work is not standalone: the clips here are shortened, resampled and built into a game, so this fits, but nobody may lift them out of the file and redistribute them as audio. Also
+   forbidden: misleading or deceptive use, suggesting that anyone is endorsing the game, offensive or political uses. Anything published before 9 January 2019 is CC0. NOT VERIFIED: the sandbox cannot reach pixabay.com,
+   so the four clip pages (URLs in section 7b) could not be re-opened: the owner should open each once, check that it still says 'Pixabay Content License' and keep the four URLs and the download dates. Suggested credit in the
+   submission text: 'Some sound effects from Pixabay'. Section 9 (Q*bert): LamBert copies the rules of a hopping puzzle game, which copyright does not protect, but never its characters, names, art or sounds. The name
+   'LamBert' is a pun (lamb + Bert) and the owner should be ready to explain it. In the PUBLIC description and the tags do not use the word Q*bert (it is somebody else's trademark); mention it, if asked, only in a private
+   reply to the QA team. No legal certainty is claimed: the owner asked for an IP lawyer's opinion before publishing in app stores, and the same advice applies here.
+   COVERS AND VIDEO (step 8): all art is the game's own code rendered at high resolution, nothing is drawn by hand or taken from elsewhere. Tools (copies are in the folder cover-tools that goes with this file; they need
+   Python, Playwright with Chromium, Pillow and ffmpeg, and the paths at the top of each script must be changed): botlib.py (a bot that plays the game deterministically with a seeded Math.random, and a function that
+   renders the game at any scale by resizing the canvas and setting a transform), assets.py (the big sprites: drawPlayer, drawCostume, drawWolfy and drawLogo on transparent canvases, by swapping the global g),
+   frames.py (540 frames of the board only, with drawSky, drawHud and drawButtons replaced by empty functions so the background and the HUD are transparent), compose.py (sky gradient and clouds in the game's own
+   colours, the logo, LamBert and Wolfy, the board on top; writes the three covers and pipes frames to ffmpeg). The video is 18 s at 30 frames a second, no sound, no fast-forward: seed 9 on level 3 (the black-ball
+   special level), no deaths, 30 of 34 patches eaten, a black ball, a costume ball and Wolfy all appear. The first video frame is the cover. Seed 9 was picked because the balloons never touch the canvas edge (a balloon is
+   cut off there). Sizes: covers 1920x1080, 800x1200 and 800x800; videos 1920x1080 and 1080x1620 (2:3), H.264. The hint line 'Hop with Q E Z C...' is drawn by draw() itself, so the board is cropped above it (crop box in compose.py).
+   NOT TESTED on the real portal: the owner must run the game in the portal's preview / QA tool after creating his account and fix whatever it reports.
    ===================================================================================== */
 const NORMAL_N = 6, BIG_N = 8;     // size of the big cube: 6 on most levels, 8 on the special level 'bigBoard'
 let N = NORMAL_N;                  // size of the big cube on THIS level (set by setBoardSize(), called from newLevel())
@@ -720,7 +766,7 @@ let specials = new Set();  // the names of ALL the features of the current level
 const sp = name => specials.has(name);   // does the current level have this feature?
 let levelTimer = 0;        // the timer between 'Level clear!' and the next level (cancelled when the test menu jumps to another level)
 let jumped = false;        // true once the test menu has been used in this game; such a game is not entered in the high scores
-let paused = false;   // true while the player has paused the game (P or Escape key, or the pause button). Not the same as 'pause' above, which is a short built-in pause for messages like Level clear!
+let paused = false;   // true while the player has paused the game (P key, or the pause button). Not the same as 'pause' above, which is a short built-in pause for messages like Level clear!
 
 // c[i][j][k] = 1 if a cube is present. A cube needs its three neighbours toward the
 // back corner (i-1, j-1, k-1) present, or the imaginary floor/walls (index 0).
@@ -1005,6 +1051,21 @@ function addScore(points) {
   score += points;
   while (score >= nextExtraLife) { lives++; nextExtraLife += EXTRA_LIFE_EVERY; notice = 'Extra life!'; noticeT = 1.5; sound('extralife'); }
 }
+// ---- CrazyGames SDK (see section 15 of the comment). EVERYTHING here is optional: if the SDK is missing, fails or is on another web site, cg.on stays false and the game runs as before. ----
+const AD_TIMEOUT = 120;   // seconds: if an ad neither finishes nor reports an error in this time, the game carries on anyway (so a broken SDK can never freeze the game)
+const cg = {on: false, adBusy: false, adPlaying: false, muteSetting: false, playing: false, autoPaused: false, soundTouched: false};
+function cgSdk() { try { return window.CrazyGames && window.CrazyGames.SDK; } catch (err) { return null; } }
+function cgGame(fn) { if (!cg.on) return; try { fn(cgSdk().game); } catch (err) {} }
+const store = {   // saved data: the portal's Data module on CrazyGames (it falls back to the browser's localStorage for guests by itself), plain localStorage everywhere else
+  get(key) {
+    if (cg.on) { try { return cgSdk().data.getItem(key); } catch (err) {} }
+    try { return localStorage.getItem(key); } catch (err) { return null; }
+  },
+  set(key, value) {
+    if (cg.on) { try { cgSdk().data.setItem(key, value); return; } catch (err) {} }
+    try { localStorage.setItem(key, value); } catch (err) {}
+  }
+};
 // ---- High scores: the best 10, each with a name, kept in this browser's localStorage (see section 4 of the comment) ----
 const SCORES_KEY = 'lambert-scores', NAME_KEY = 'lambert-name', MAX_SCORES = 10, NAME_MAX = 12;
 const nameBox = document.getElementById('nameBox'), nameInput = document.getElementById('nameInput');
@@ -1014,7 +1075,7 @@ let lastRank = -1;         // row of the table to highlight: the score just ente
 let overT = 0;             // seconds before Game over can be dismissed, so a stray tap or key does not restart at once
 function loadScores() {
   try {
-    const a = JSON.parse(localStorage.getItem(SCORES_KEY));
+    const a = JSON.parse(store.get(SCORES_KEY));
     if (Array.isArray(a)) return a.filter(e => e && typeof e.name === 'string' && typeof e.score === 'number').slice(0, MAX_SCORES);
   } catch (err) {}
   return [];
@@ -1026,50 +1087,50 @@ function endGame() {       // called when the last life is lost
   if (!jumped && qualifies(score)) {   // (a game that used the test menu never counts)
     entering = true;
     document.getElementById('nameScore').textContent = 'Score ' + score.toLocaleString('en-US');
-    try { nameInput.value = localStorage.getItem(NAME_KEY) || ''; } catch (err) { nameInput.value = ''; }
+    nameInput.value = store.get(NAME_KEY) || '';
     nameBox.hidden = false; nameInput.focus(); nameInput.select();   // (an iPhone keyboard only opens when the player taps the box)
   }
 }
 function submitName() {
   if (!entering) return;
   const name = nameInput.value.trim().slice(0, NAME_MAX) || 'Anonymous';
+  const hadBest = highScores.length > 0;
   let at = highScores.findIndex(e => score > e.score);   // a tie goes below the older score
   if (at < 0) at = highScores.length;
   highScores.splice(at, 0, {name: name, score: score, level: level});
   highScores = highScores.slice(0, MAX_SCORES); lastRank = at;
-  try { localStorage.setItem(SCORES_KEY, JSON.stringify(highScores)); localStorage.setItem(NAME_KEY, name); } catch (err) {}
+  store.set(SCORES_KEY, JSON.stringify(highScores)); store.set(NAME_KEY, name);
+  if (at === 0 && hadBest) cgGame(gm => gm.happytime());   // a new best score: the portal throws confetti (used sparingly: only when the old number one is beaten)
   entering = false; overT = .8; nameBox.hidden = true; nameInput.blur();
 }
 document.getElementById('nameOk').addEventListener('click', submitName);
 highScores = loadScores();
 
-// ---- TEMPORARY test menu: a pull-down at the top of the page that jumps straight to any level (delete before publishing: the HTML <select id="levelMenu">,
-// its CSS rule, and this code: levelMenu, buildLevelMenu, syncLevelMenu, jumpToLevel, plus the three 'levelMenu' checks in the keyboard and touch handlers). ----
-const levelMenu = document.getElementById('levelMenu');
-function buildLevelMenu() {   // levels 1 to 100, the special levels from 101 to 200 (the combinations), and the current level
-  const list = new Set([...Array(100).keys()].map(k => k + 1));
-  for (let L = 101; L <= 200; L++) if (isSpecialLevel(L)) list.add(L);
-  list.add(level);
-  levelMenu.innerHTML = '';
-  for (const L of [...list].sort((a, b) => a - b)) {
-    const o = document.createElement('option'); o.value = L;
-    o.textContent = 'Level ' + L + (isSpecialLevel(L) ? '  \u2605 ' + specialFor(L) : '');   // a star marks a special level
-    levelMenu.appendChild(o);
-  }
-}
-function syncLevelMenu() {   // show the current level
-  if (![...levelMenu.options].some(o => +o.value === level)) buildLevelMenu();
-  levelMenu.value = level;
-}
+// ---- jumpToLevel: NOT used by the game itself (the temporary test menu was deleted before publication). Kept for tests and for making cover screenshots from a script. ----
 function jumpToLevel(L) {   // keeps the score and lives, except after Game over, which starts a fresh game at that level
   if (entering) return;
   clearTimeout(levelTimer); msg = ''; pause = false; paused = false; dying = 0; jumped = true;
   if (over) { over = false; score = 0; lives = LIVES; nextExtraLife = EXTRA_LIFE_FIRST; noticeT = 0; }
   level = L; newLevel();
 }
-buildLevelMenu();
-levelMenu.addEventListener('change', () => { unlockAudio(); jumpToLevel(+levelMenu.value); levelMenu.blur(); });   // blur: so the arrow keys play the game instead of changing the menu
 
+function restartGame() {   // the player asked for a new game after Game over: on CrazyGames a midgame ad comes first (never anywhere else, never during play); then startNewGame()
+  if (cg.adBusy) return;
+  const sdk = cgSdk();
+  if (!cg.on || !sdk) { startNewGame(); return; }
+  cg.adBusy = true;
+  let finished = false, timer = 0;
+  const done = () => {   // called when the ad finished, failed (no ad, ad blocker, too soon, ads off during the portal's Basic Launch...) or timed out
+    if (finished) return; finished = true; clearTimeout(timer);
+    cg.adBusy = false; cg.adPlaying = false; applyMute();
+    startNewGame();
+  };
+  timer = setTimeout(done, AD_TIMEOUT * 1000);
+  try {
+    const r = sdk.ad.requestAd('midgame', {adStarted: () => { cg.adPlaying = true; applyMute(); }, adFinished: done, adError: done});
+    if (r && r.catch) r.catch(done);
+  } catch (err) { done(); }
+}
 function startNewGame() {   // after Game over
   over = false; score = 0; lives = LIVES; level = 1; nextExtraLife = EXTRA_LIFE_FIRST; noticeT = 0; jumped = false;
   newLevel();
@@ -1971,7 +2032,7 @@ function drawBow(cx, cy, s) {   // LamBelle's pink bow: two loops and a knot; s 
 }
 
 function newLevel() {
-  speed = Math.max(MIN_SPEED, LEVEL1_TIME * Math.pow(SPEED_STEP, level - 1)); special = specialFor(level); specials = new Set(featuresFor(level)); setBoardSize(sp('bigBoard') ? BIG_N : NORMAL_N); syncLevelMenu();
+  speed = Math.max(MIN_SPEED, LEVEL1_TIME * Math.pow(SPEED_STEP, level - 1)); special = specialFor(level); specials = new Set(featuresFor(level)); setBoardSize(sp('bigBoard') ? BIG_N : NORMAL_N);
   do { gen(); } while (!solvable()); eatenAt = h.map(r => r.map(() => null)); levelClock = 0; coinTexts = [];
   coins = null; if (sp('coins')) makeCoins(); levelSeed = Math.random() * 1000; storm = sp('rain') ? newStorm() : null; birdy = null; birdyT = BIRDY_FIRST; belle = null; belleT = BELLE_FIRST; belleCaught = false; love = null; bite = null; makeBalloons(); makeCracks(); pops = []; enemies = []; spawnT = FIRST_SPAWN * speed; place(); pause = false; }
 
@@ -2489,7 +2550,7 @@ function drawScoreTable() {   // the Game over panel: the high score table (the 
     g.textAlign = 'right'; g.fillText(e.score.toLocaleString('en-US'), px + pw - 62, y);
     g.fillStyle = '#4a6a8f'; g.font = '14' + F; g.fillText(e.level ? 'L' + e.level : '', px + pw - 16, y);
   });
-  g.textAlign = 'center'; g.fillStyle = '#b4531a'; g.font = 'bold 18' + F; g.fillText('Press Space or tap to play again', W / 2, prompt + 8);
+  g.textAlign = 'center'; g.fillStyle = '#b4531a'; g.font = 'bold 18' + F; g.fillText(cg.adBusy ? 'One moment...' : 'Press Space or tap to play again', W / 2, prompt + 8);
 }
 
 function drawWorld() {   // everything except the sky and the score, buttons and other text: the cubes, balloons, LamBert and the monsters
@@ -2557,10 +2618,13 @@ function draw() {
 }
 
 // ---- Sound: most sounds are made in code with the Web Audio API; the bleat, the growl and the howl are recorded clips (SOUND_CLIPS, at the bottom); see section 7b above ----
-const IS_TOUCH = ('ontouchstart' in window) || navigator.maxTouchPoints > 0;
+let IS_TOUCH = ('ontouchstart' in window) || navigator.maxTouchPoints > 0;   // only a first guess: on CrazyGames the portal's own device detection replaces it (cgInit)
 let savedSound = null;
-try { savedSound = localStorage.getItem('lambert-sound'); } catch (err) {}
-const audio = {ctx: null, on: savedSound ? savedSound === 'on' : !IS_TOUCH};   // on by default on a computer, off on a touch device
+try { savedSound = localStorage.getItem('lambert-sound'); } catch (err) {}   // (on CrazyGames it is read again from the Data module once the SDK is ready: cgInit)
+// audio.pref is the player's own choice (the speaker button, the M key); audio.forced is true while the portal asks for silence (its mute setting) or an ad is playing.
+// audio.on, which every sound checks, is both together.
+const audio = {ctx: null, pref: savedSound ? savedSound === 'on' : !IS_TOUCH, forced: false,   // on by default on a computer, off on a touch device
+  get on() { return this.pref && !this.forced; }, set on(v) { this.pref = v; }};
 // The two small round buttons sit side by side in the lower left corner. History: the mute button was first at the bottom right, and the owner kept hitting it by accident
 // while swiping; at the top (middle, then right) they got in the way of balloons and looked odd. Most people are right-handed, so the lower left is the place a swiping
 // thumb is least likely to touch. They react only to a TAP, never to a swipe (a swipe that starts on one is ignored).
@@ -2569,7 +2633,10 @@ let lastBounce = 0;
 
 function unlockAudio() {   // browsers only allow sound after a key press or a touch
   if (!audio.ctx) { const AC = window.AudioContext || window.webkitAudioContext; if (AC) audio.ctx = new AC(); }
-  if (audio.ctx && audio.ctx.state === 'suspended') audio.ctx.resume();
+  if (audio.ctx) {   // 'suspended' (the usual start) and 'interrupted' (iOS after a phone call or switching apps) both need a resume() inside a tap or key press
+    if (audio.forced) { if (audio.ctx.state === 'running') audio.ctx.suspend(); }
+    else if (audio.ctx.state !== 'running') { const p = audio.ctx.resume(); if (p && p.catch) p.catch(() => {}); }
+  }
   loadClips();
 }
 
@@ -2659,9 +2726,19 @@ function sound(name) {
 }
 
 function toggleSound() {
-  audio.on = !audio.on;
-  try { localStorage.setItem('lambert-sound', audio.on ? 'on' : 'off'); } catch (err) {}
+  if (audio.forced) return;   // the portal (or an ad) has the last word on silence
+  audio.pref = !audio.pref; cg.soundTouched = true;
+  store.set('lambert-sound', audio.pref ? 'on' : 'off');
   if (audio.on) { unlockAudio(); sound('hop'); }
+}
+function applyMute() {   // silence the game while the portal's mute setting is on or an ad plays; give the sound back afterwards
+  audio.forced = cg.muteSetting || cg.adPlaying;
+  try {
+    if (audio.ctx) {
+      if (audio.forced) { if (audio.ctx.state === 'running') audio.ctx.suspend(); }
+      else if (audio.ctx.state !== 'running') audio.ctx.resume();
+    }
+  } catch (err) {}
 }
 
 function hitButton(b, clientX, clientY) {   // is this screen position on the round button b? (a little extra room makes it easier to tap)
@@ -2671,10 +2748,10 @@ function hitButton(b, clientX, clientY) {   // is this screen position on the ro
 function hitSpeaker(cx, cy) { return hitButton(SPEAKER, cx, cy); }
 function hitPause(cx, cy) { return hitButton(PAUSE_BTN, cx, cy); }
 
-// Pausing. P or Escape toggles it, and so does the pause button. While paused, tapping or clicking anywhere (or P, Escape, Space)
+// Pausing. P toggles it, and so does the pause button. While paused, tapping or clicking anywhere (or P, Space)
 // resumes, and the sound button still works. The game also pauses by itself when the page is hidden or the window loses focus.
 function togglePause() { if (!over && !entering) paused = !paused; }
-function autoPause() { if (!over && !entering) paused = true; }
+function autoPause() { if (!over && !entering) { if (!paused) cg.autoPaused = true; paused = true; } }   // cg.autoPaused: the portal itself handles a lost focus, so this is NOT reported as a gameplay stop
 document.addEventListener('visibilitychange', () => { if (document.hidden) autoPause(); });
 addEventListener('blur', autoPause);
 
@@ -2716,26 +2793,29 @@ function drawSpeaker() {   // the mute button: a little speaker, with sound wave
   g.restore();
 }
 
+// Inside the portal's page, arrow keys, Space and the mouse wheel would scroll the page: switch that off (but never in the name box, where Space and the arrows are for typing)
+addEventListener('wheel', e => e.preventDefault(), {passive: false});
+addEventListener('keydown', e => { if (e.target !== nameInput && ['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', ' '].includes(e.key)) e.preventDefault(); });
+
 // Q = up-left, E = up-right, Z = down-left, C = down-right; arrows are rotated 45 degrees
 const K = {q: [-1, 0], e: [0, -1], c: [1, 0], z: [0, 1],
            ArrowLeft: [-1, 0], ArrowUp: [0, -1], ArrowRight: [1, 0], ArrowDown: [0, 1]};
 addEventListener('keydown', e => {
-  if (e.target === levelMenu) return;   // (the test menu has the keyboard while it is open)
   if (entering) { if (e.key === 'Enter') submitName(); return; }   // typing a name: the game's keys are off
   const k = e.key.length === 1 ? e.key.toLowerCase() : e.key;
   unlockAudio();
   if (k === 'm') { toggleSound(); return; }
-  if (k === 'p' || k === 'Escape') { togglePause(); return; }
+  if (k === 'p') { togglePause(); return; }   // (Escape does NOT pause: on CrazyGames it leaves fullscreen)
   if (k === ' ') {
     e.preventDefault();
     if (paused) paused = false;
-    else if (over && overT <= 0) startNewGame();
+    else if (over && overT <= 0) restartGame();
   } else if (K[k]) { e.preventDefault(); move(K[k][0], K[k][1]); }
 });
 
 // Touch: a diagonal swipe anywhere on the screen hops in that screen direction
 let sx = 0, sy = 0, swiped = false;
-addEventListener('touchstart', e => { const t = e.touches[0]; sx = t.clientX; sy = t.clientY; if (e.target === levelMenu) { swiped = true; return; } swiped = hitSpeaker(t.clientX, t.clientY) || hitPause(t.clientX, t.clientY); }, {passive: true});   // a touch that starts on a button is not a swipe
+addEventListener('touchstart', e => { const t = e.touches[0]; sx = t.clientX; sy = t.clientY; swiped = hitSpeaker(t.clientX, t.clientY) || hitPause(t.clientX, t.clientY); }, {passive: true});   // a touch that starts on a button is not a swipe
 addEventListener('touchmove', e => {
   e.preventDefault();
   if (swiped) return;
@@ -2746,10 +2826,34 @@ addEventListener('touchmove', e => {
   move(d[0], d[1]);
 }, {passive: false});
 addEventListener('touchend', e => {
-  if (e.target === levelMenu) return;
   unlockAudio();
-  if (!swiped && over && !entering && overT <= 0) startNewGame();   // tap to restart
+  if (!swiped && over && !entering && overT <= 0) restartGame();   // tap to restart
 });
+
+// ---- CrazyGames start-up and gameplay events ----
+function applyPortalSettings(st) { cg.muteSetting = !!(st && st.muteAudio); applyMute(); }
+async function cgInit() {   // runs once at start; the game is already playable while this waits for the SDK
+  const sdk = cgSdk();
+  if (!sdk) return;
+  try {
+    if (typeof sdk.init === 'function') await sdk.init();
+    if (sdk.environment !== 'crazygames' && sdk.environment !== 'local') return;   // any other web site: every SDK call would throw, so stay off
+    cg.on = true;
+  } catch (err) { return; }
+  try { IS_TOUCH = sdk.user.systemInfo.device.type !== 'desktop'; } catch (err) {}   // the portal's device detection (touch screens on laptops do not count as phones)
+  if (!cg.soundTouched) { const v = store.get('lambert-sound'); audio.pref = v ? v === 'on' : !IS_TOUCH; }
+  if (!entering) highScores = loadScores();   // the Data module is ready now: read the table again from there
+  try { applyPortalSettings(sdk.game.settings); sdk.game.addSettingsChangeListener(applyPortalSettings); } catch (err) {}
+}
+function cgTrack() {   // once per frame: tell the portal when real play starts and stops (pause button, Game over, typing a name, an ad). A lost window focus is NOT a stop (the portal handles that).
+  if (!cg.on) return;
+  if (!paused) cg.autoPaused = false;
+  const want = !over && !entering && !cg.adBusy && !(paused && !cg.autoPaused);
+  if (want === cg.playing) return;
+  cg.playing = want;
+  cgGame(gm => want ? gm.gameplayStart() : gm.gameplayStop());
+}
+cgInit();
 
 newLevel();
 let last = performance.now();
@@ -2757,6 +2861,7 @@ let last = performance.now();
   const dt = Math.min(.05, (now - last) / 1000); last = now;
   if (overT > 0) overT -= dt;
   if (!paused) update(dt);   // everything stops while paused
+  cgTrack();
   draw(); requestAnimationFrame(frame);
 })(last);
 </script>
